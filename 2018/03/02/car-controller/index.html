@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Car Controller | Seena Burns</title>
+
+
+<meta name="description" content="
+  
+  Your browser appears to not support HTML5 video mp4.
+
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/2018/03/02/car-controller/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/2018/03/02/car-controller/">Mar 02</a> - Car Controller</h1>
+<div class="post-content">
+<video autoplay="" loop="">
+  <source src="/assets/2018-03-02-drift.mp4" type="video/mp4" />
+  Your browser appears to not support HTML5 video mp4.
+</video>
+
+<p>I’ve been toying around with a tiny, twitchy, arcady racing game. Racing games vary a lot; some
+people want sims with weight traction and simulated drivetrains and others prefer the tight
+controls of the mario karts.</p>
+
+<p>I started off with a deep dive into car physics. <a href="http://phors.locost7.info/contents.htm">Beckman’s Physics of
+Racing</a>, Pajecka’s model and <a href="http://www.edy.es/dev/2011/12/facts-and-myths-on-the-pacejka-curves/">Edy’s thoughts on
+it</a> and <a href="https://github.com/RandomationGames/Randomation-Vehicle-Physics">the Randomation
+Vehicle Physics source code</a> were
+all super helpful. Even though I want something much more predictable and less physical, I got a
+lot from learning about how a car acts, and then coming up with ways of heavily approximating the
+feel.</p>
+
+<p>What I’ve found feels awesome:</p>
+
+<ul>
+  <li>Going real fast</li>
+  <li>Drifting</li>
+  <li>Twitchy and tight: accelerating, braking, changing velocity really suddenly and frequently</li>
+  <li>Flipping bumpers/triggers on the controller fast like gear shifting paddles</li>
+  <li>Some difficulty of execution: there’s a thrill in watching someone pull off the perfect drifts in
+mario kart.</li>
+</ul>
+
+<p>This boils down into having a responsive and agile - but predictable - car with a course that
+rapidly changes. My latest iteration is largely influenced by <a href="https://www.youtube.com/watch?v=LG1CtlFRmpU">Space Dust Racing’s
+video</a> and subsequently <a href="https://github.com/unity-car-tutorials/SimpleRaycastVehicle-Unity/">a simple raycast vehicle in
+Unity</a>.</p>
+
+<h2 id="wheels-suspension">Wheels: Suspension</h2>
+
+<p>The car started as a cube and box collider, but non-flat surfaces would jolt the car and send it
+flying. Adding suspension smoothed out the physics (like in life!) and adds a flag if the wheel is
+grounded.</p>
+
+<p>From each wheel, the car raycasts downward and calculates the distance to the ground if it hits
+anything. An force is applied upwards from the hit position based on the distance, i.e. how
+compressed the suspension is.</p>
+
+<p>Immediately, I ran into problems with a super bouncy, oscillating suspension. The IRL and game
+solution is to dampen the suspension based on the downwards velocity (so the car falling doesn’t all
+get stored in the suspension, but some energy is dissipated). I had problems with this until I
+started calculating velocity at the hit position instead of the car body’s velocity. I think this is
+critical because the car might be rotating (pitching or rolling), causing a difference in velocity
+at each wheel.</p>
+
+<h2 id="wheels-drag">Wheels: Drag</h2>
+
+<p>With the raycast suspension, the car body floats above the ground, no longer affected by the builtin
+drag. I add this back by applying a force proportional to the velocity of the car, projected onto
+the ground (the car’s local xz plane).</p>
+
+<h2 id="turning">Turning</h2>
+
+<p>Generally with these physically based karts, you turn the car by applying torque. While this makes
+the car feel weighty and real (changing direction moves like you’re hauling weight), but the heft
+makes it pretty unresponsive. I had to turn up the torque super high to make it respond quickly, and
+then the angular drag through the roof to compensate and stop the car from spinning out.</p>
+
+<p>I’m trying out setting the car rotation based on the analog stick. So far it’s SUPER responsive at
+twitchy, but definitely a little floaty and more arcade-y than real. Also because the car is no
+longer being torqued, the wheels apply the drag force at the center of the car, not at the hit
+point.</p>
+
+<h2 id="tuning-problems">Tuning Problems</h2>
+
+<p>The big frustration I’ve had so far is tuning the car. The game boils down into how driving feels,
+the skill cap and the courses.</p>
+
+<p>I’ve been using <code class="highlighter-rouge">lerp</code> and <code class="highlighter-rouge">AnimationCurve</code>s to make parameters into functions of other parameters.
+For example, acceleration lerps from 1 to 0.5 as forward velocity increases, giving a stronger
+start. A curve would give me even more control over how acceleration feels. Another case is the
+lateral force on the wheel is a curve as a function of angle between the wheel and car velocity. So,
+like Pajecka tire models, a wheel turns hard at slight angles, but slips/drifts at more extreme
+angles.</p>
+
+<p>Unfortunately this means adjusting one aspect means adjusting many parameters, becoming a tedious
+cycle of adjust, manually test edge cases, adjust, manually test.</p>
+
+<h2 id="game-design-problems">Game design problems</h2>
+
+<p>Two other challenges I’m facing are motivating drifting and having enough of a skill cap.</p>
+
+<p>Drifting is fun. I want this game to be a drifting game, but I’ve made driving really tight.  When
+you can always turn at max or near-max speed, drifting is strictly slower (there’s still more
+lateral drag than longitudinal drag on the wheels, so the car goes slower). I’ve had to try to do
+some subtle things to make drifting faster or turn tighter but it’s hard to make clear why bother
+drifting if it’s more difficult.</p>
+
+<p>Having really responsive controls also means the car just does what you want. Turns out a car that
+drives as predictably as Rocket League makes sense for a game where you have to precisely hit a ball
+at the right angle, but not so much where the game is controlling the car while going fast. I’m
+still not sure how to keep the car driving so responsive, but also provide room to improve. I think
+it might come down to course design?</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

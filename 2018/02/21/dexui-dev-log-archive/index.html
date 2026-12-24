@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Dexui Dev Log Archive | Seena Burns</title>
+
+
+<meta name="description" content="
+  Dex UI was a journey that brought me to realize a great respect and passion for design.
+The dev log, though originally an experiment, turned out to be hugely motivating and so I made it the main emphasis of the site.
+
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/2018/02/21/dexui-dev-log-archive/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/2018/02/21/dexui-dev-log-archive/">Feb 21</a> - Dexui Dev Log Archive</h1>
+<div class="post-content">
+<blockquote>
+  <p>Dex UI was a journey that brought me to realize a great respect and passion for design.
+The dev log, though originally an experiment, turned out to be hugely motivating and so I made it the main emphasis of the site.</p>
+</blockquote>
+
+<p>I kept a dev log while working on <a href="https://github.com/seenaburns/dex-ui">Dex UI</a>. Sadly, I let
+it disappear between site updates. The only copy of some of these posts I had was on a backup of a previous host I had saved into a
+tarball before migrating hosts.</p>
+
+<p>Here it is in one place again for posterity.</p>
+
+<h2 id="dev-log-2014-10-01">Dev-Log: 2014-10-01</h2>
+<p>I wanted to create a smooth curve that passed through a series of n points, leading me to explore BSplines (with the help of <a href="http://www.math.ucla.edu/~baker/149.1.02w/handouts/dd_splines.pdf">this pdf</a>).</p>
+
+<p><img src="/assets/dev-log/2014-10-01-bspline.gif" alt="B-Spline Testing" /></p>
+<h2 id="dev-log-2014-10-02">Dev-Log: 2014-10-02</h2>
+<p>I was looking into procedurally generating topography maps and Perlin noise worked well for generating the terrain height. The project itself didn’t really turn out, but got <a href="http://gfycat.com/WetCriminalCassowary">a neat gif out of it (on gfycat)</a>.</p>
+
+<video id="2014-10-02-wet-criminal-cassowary" autoplay="" loop="">
+  <source src="/assets/dev-log/2014-10-02-wet-criminal-cassowary.webm" type="video/webm" />
+  Your browser appears to not support HTML5 video webm.
+</video>
+
+<h2 id="dev-log-2014-10-25">Dev-Log: 2014-10-25</h2>
+
+<p>I think the real reason why I installed Linux on my desktop was because I could customize my desktop environment. When I first started, I knew nothing and everything was amazing. I kept learning and honing my setup until it slowly reached a steady state. It worked well, looked nice and that was it.</p>
+
+<p>Then it just… became boring. Every new screenshot I saw was the same: there’s a menu bar and there are windows. Sometimes they float and sometimes they tile. Half the beauty is in the wallpaper and the colorscheme and nothing felt innovative anymore.</p>
+
+<p>On the other side, movies are portraying computers with these gorgeous sci-fi interfaces. Like absolutely incredible: <a href="http://jtnimoy.com/blogs/projects/14881671">Tron</a> and <a href="http://work.gmunk.com/OBLIVION-GFX">Oblivion</a> and <a href="http://www.territorystudio.com/work/motion/?p=GuardiansOfTheGalaxy">Guardians of The Galaxy</a>. Why don’t desktops look like that? They should. I want that.</p>
+
+<p>But when you start to look into it, they’re really damn inflexible. They’re unusable and unnecessary: you have multiple views of the same data on screen, precious real estate going to data that is permanently displayed instead of on request. They are expensive: the entire interface is visually continuous because every program must have a custom design, often animated (an immense increase in effort). And finally the setup is fixed. Window managers have an incredible flexibility in letting you contextually adjust your setup. When I develop I might want two windows open. For browsing, maybe just a single web browser fills the screen. The switch is an unnoticeable press of a few hotkeys, not a hours of piecing together a new interface.</p>
+
+<p>So what I’ve seen people do with their setups is constrained by productivity, but what happens when a bit of this productivity is sacrificed is still vastly unexplored. These CGI interfaces are undeniably beautiful and I am making a project of turning them into reality.</p>
+
+<p>I’ll keep the dev log posted with my progress, maybe writing some longer posts too. I also spend a lot of time finding inspiration for this sort of thing so maybe I can get a Tumblr or repository going for what I find.</p>
+
+<h2 id="dev-log-2014-10-30">Dev-Log: 2014-10-30</h2>
+
+<video id="2014-10-30-tron-desktop" autoplay="" loop="">
+  <source src="/assets/dev-log/2014-10-30-tron-desktop.webm" type="video/webm" />
+  Your browser appears to not support HTML5 video webm.
+</video>
+
+<p>Animations are a large part of what makes the <a href="http://www.gfycat.com/UnlawfulImpureAfricangroundhornbill">desktop from Tron Legacy board room (gif)</a> stimulating. Things flicker and ease into place in a mesmerizing fashion, instead of just appearing instantly. Having this level of smooth animation is critical in creating a more cinematic desktop, so I’ve spent the better part of the last week looking into this.</p>
+
+<p>To create the animations themselves, I’ve turned to experimenting with OpenGL/openFrameworks/Processing. The larger implementation obstacle however is making these animations appear as a seamless component of the desktop environment, when in reality they are constrained to windows. The idea is to limit the usable screen space to a portion of the screen and have the interface animations occur behind the windows as an animated “wallpaper”. If this is kept visually seamless with the windows in front, the animations will <em>appear</em> to be a part of the desktop environment.</p>
+
+<p>Unfortunately I haven’t found a way to encapsulate an arbitrary program into the root window (what acts as your wallpaper in the X Window System), only how to set the pixel contents like programs such as xsetroot and feh do. So instead I added a mode to my window manger BSPWM that pushes a program window to the back of all other windows, keeps it full screen and ensures it persists across desktops, essentially making it visually be functioning as the root window. This is an awesome first step as now I can implant any custom interface into the desktop and move onto designing and animating the interfaces.</p>
+
+<h2 id="dev-log-2014-11-01">Dev-Log: 2014-11-01</h2>
+
+<video id="2014-11-01-welcome-message" autoplay="" loop="">
+  <source src="/assets/dev-log/2014-11-01-welcome-message.webm" type="video/webm" />
+  Your browser appears to not support HTML5 video webm.
+</video>
+
+<p>Experimenting with text rendering and the possibility of kicking off the opening animation <a href="https://gfycat.com/FragrantWhoppingKid">with a welcome message</a>.</p>
+
+<h2 id="dev-log-2014-11-11">Dev-Log: 2014-11-11</h2>
+
+<p>(Still working on making a sci-fi movie-esque interface function and live on my desktop.)</p>
+
+<p>The iterations of the layout designs thus far. Still no color, and a lot of ripped graphics (via Oblivion &amp; Tron mostly) but using them to refine sketches.</p>
+
+<p><img src="/assets/dev-log/2014-11-11-ui-versions.png" alt="UI Layout Design Versions" /></p>
+
+<p>Around halfway through, I committed to a layout and started prototyping elements in Processing and openFrameworks, but found I overextended myself with the design. A lot of the visual tricks that might make a motion graphic interface pretty (glow/blur, super high data sample rate for graphs) weren’t entirely feasible and without them things looked kind of shitty. I had to take things back with proper idea exploration, but now I’ve settled on another design, one that feels a lot more coordinated.</p>
+
+<p>Point is: prototype cheaply. A smarter, more experienced man might have said the creative process starts with broad ideas and then is a series of refinements. I was not this person. I committed to only a single idea from the start and it was painful when it became a limitation.</p>
+
+<p>Other cool things the past few days:</p>
+
+<ul>
+  <li>I started <a href="http://sciencefictioninterfaces.tumblr.com">sciencefictioninterfaces.tumblr.com</a> as a repository for some of the interfaces that are particularly inspiring. It’s been pretty successful so far, but I’m learning a well organized Pinterest is a might be a better setup.</li>
+  <li>gmunk retweeted me and hes one of my heroes so that was actually really cool.</li>
+  <li><a href="https://twitter.com/ashthorp/status/485296395314663425">This sumarizes my week</a></li>
+  <li><a href="http://usfonts.gestalten.com/blender-pro.html">Blender</a> seems to be the go to typeface for interfaces, used in at least Oblivion, Sony Mouse &amp; Cat advert, Tron and Ender’s game.</li>
+</ul>
+
+<h2 id="dev-log-2014-11-16">Dev-Log: 2014-11-16</h2>
+
+<p>With the design for the display interface settling, I’ve moved onto prototyping individual elements, starting with the keyboard.</p>
+
+<p>Half my work has been research, and for the keyboard, I’ve heavily referenced the <a href="http://work.gmunk.com/tron-board-room">Tron Board Room keyboard by gmunk</a> and the <a href="http://ashthorp.com/enders-game">tablet keyboard from Ender’s game by Ash Thorp</a>. My entire design draws inspiration from the Tron Board Room display and having a visually clean keyboard fits the theme well. The more intricate designs like those in <a href="http://www.territorystudio.com/work/motion/?p=GuardiansOfTheGalaxy">Guardians of the Galaxy by Territory Studio</a> and <a href="https://www.behance.net/gallery/20347951/OVH-SUMMIT-2014-REVEAL-LOGO">the OVH Summit interface by likidea</a> quickly looked cluttered. Since the reference images laid out the design so clearly, I went straight to prototyping in Processing and handled the design details while programming.</p>
+
+<p>The keyboard’s real time to shine isn’t with the design though, it’s the animations when it opens and transitions into existence.</p>
+
+<p>For the individual keys, alpha transitions begin with an ease in followed by a out back ease to overshoot the final brightness, giving them a nice burned-into-the-screen feel as they appear. To remain consistent with the way other components (e.g. terminal, status bars, etc) will animate, they also flicker as they start to appear.</p>
+
+<p>The entire keyboard feels stiff when animated into existence all at once, so I began to experiment with different creation motions. Here’s a series of different creation motions.</p>
+
+<video id="2014-11-16-video1" autoplay="" loop="">
+  <source src="/assets/dev-log/2014-11-16-keyboard-reveals.webm" type="video/webm" />
+  <source src="/assets/dev-log/2014-11-16-keyboard-reveals.mp4" type="video/mp4" />
+  Your browser appears to not support HTML5 video MP4 or webm.
+</video>
+
+<p>In the first, all keys appear together, again feeling stiff. The second moves onto something more dynamic with a flow from left to right that is quite fluid but when put in context and placed in the center of a large screen looks out of place. This led to an animation that starts from the center, and then to a final version which adds a bit of random offset play into the flickering over a purely fluid rendering feel.</p>
+
+<p>When in action the keys will be illuminated and then fade with a slight flicker.</p>
+
+<video autoplay="" loop="">
+  <source src="/assets/dev-log/2014-11-16-keyboard-in-action.webm" type="video/webm" />
+  <source src="/assets/dev-log/2014-11-16-keyboard-in-action.mp4" type="video/mp4" />
+  Your browser appears to not support HTML5 video MP4 or webm.
+</video>
+
+<p>For next time I will continue to prototype the larger elements, which will give context to the other more complex graphs and visual displays. I worry a little about it looking too Tron-like but hopefully as the entire interface comes together with a colorscheme, it will develop its own flavor and style.</p>
+
+<h2 id="dev-log-2014-11-25">Dev-Log: 2014-11-25</h2>
+
+<p><em>I’m still putting together animations and images, so I don’t have much to show until next time, but I’m still at it. Today’s about the refactoring has been happening this past week.</em></p>
+
+<p>If I didn’t need my programs to respond to input, I would be working in Cinema4d and/or After Effects like most professionals use to build their interfaces. So when I began prototyping, I tried to build a similar setup in my environment with proven animation tools like keyframes and timelines, using tools like <a href="https://github.com/YCAMInterlab/ofxTimeline">ofxTimeline</a>, an openFrameworks plugin for that sort of thing. It’s some sweet stuff, but what I could slap together just wasn’t for me. It wasn’t as smooth as the professional programs and the animations I produced with it were always slightly off: the timing was wrong, coordinating multiple objects was awkward, and it just looked sloppy. <a href="https://gfycat.com/FragrantWhoppingKid">Example from before, used ofxTimeline.</a></p>
+
+<p>Since then, I’ve been keeping things simple and figuring stuff out as I go, and I’ve had success relying heavily on a frame counter and scheduling animations with it, using easing equations (some standard, some custom) and a simple function for flickering. It’s a bit tedious when iterating as I’m still defining my parameters compile time, but animations come out much slicker, making it worth the cost.</p>
+
+<p>However, I’ve been copying these functions and tools from file to file and, along with the inconsistent function interfaces, performance issues and other cruft, this week it just finally caught up to me. Prevailing prototyping advice may say not to care about code quality, but the unneeded complexity was inhibiting my ability to prototype. I’ve had to take a step back with my progress and standardize my tools and, making them into little libraries.</p>
+
+<p>Other fun:</p>
+
+<ul>
+  <li>Lorcan O’Shanahan, producer of some of the finest interfaces, found me through sciencefictioninterfaces.tumblr.com and I briefly got to talk to him over Twitter!</li>
+</ul>
+
+<h2 id="dev-log-2014-12-31">Dev-Log: 2014-12-31</h2>
+
+<p><em>On Design Iterations.</em></p>
+
+<p>Well you know, finals and holidays, one day becomes the next and then its over a month since the last dev log. Luckily though I have been working (some).</p>
+
+<p>Throughout the project, the theme is heavy upfront prototyping, sketching out designs, then testing them in Processsing (to see how they look when coded), and then (someday) moving to OpenFrameworks for performance and some other technical reasons.</p>
+
+<p><img src="/assets/dev-log/2014-12-31-ui-iteration-12.png" alt="UI Iteration 12" /></p>
+
+<p><em>Iteration 12</em></p>
+
+<p>Last I demo’d these designs, we were on iteration 12. There were three problems I had with iteration 12.</p>
+
+<p>First off, I just didn’t like the headers. They drew the eye away from the core of the design, and they were pretty ornate compared to the rest of the design, which was overly bare.</p>
+
+<p>Problem number 2: translation from Sketch to Processing was far from 1-1. I would be using placeholder graphics which, while they captured the gist of what I wanted, the coded product was far from the design sketch. Often times it would feel too sparse, even when my designs where already pretty bare to begin with.</p>
+
+<p>And finally, there was a real lack of visual consistency that became apparent from the previous two problems. Whatever variation on the header I came up with failed to fit into the style of the graphs I was creating in code. There was no sense of where borders belonged and how they should look and affect surrounding elements. This issue also opened me up too much to inspiration; I would try to incorporate any graphic or style I liked into my own interface, without a guideline for what belonged and what didn’t. Even the grid began to deteriorate and it was time to start again.</p>
+
+<p><img src="/assets/dev-log/2014-12-31-ui-iteration-16.png" alt="UI Iteration 16" /></p>
+
+<p><em>Iteration 16</em></p>
+
+<p>In iteration 16, you can see a variation in the header I pursued. It didn’t work out, but it also started to incorporate graphics I could be confident would reproduce reasonably in code. Those graphs were hideous though, and more importantly, the lack of consistency is even more apparent here. Some text (under the time) are inset with ticks, while the header has neither ticks nor text indentation. The double header border is also unique and doesn’t really fit with the rest of the design.</p>
+
+<p><img src="/assets/dev-log/2014-12-31-ui-iteration-21.png" alt="UI Iteration 21" /></p>
+
+<p><em>Iteration 21</em></p>
+
+<p>Here’s when things started to click. After seeing the <a href="http://www.ashthorp.com/project-2501-homage-to-ghost-in-the-shell">Ghost in the Shell Homage</a>, I tried to draw heavily from the titles: the color fit my design well and I used it, more abstractly, to give me a sense of what belonged in my design. I settled on using ticks and indentations as subtle ornamentation and got a better sense of the weight of objects and what kinds of graphics I could use. All the graphics I created myself rather than rip images to make the translation to code easier. And now, even the headers fit!</p>
+
+<p>There’s still more I want to do, especially on the color front, and the right side of the terminal has yet to be designed, but I’ve begun work in OpenFrameworks. The layout has settled again, and now some of the design work becomes how it looks in motion. Also this project has been dragging on a bit longer than I’d like, so it’s time to start putting the pressure to complete it.</p>
+
+<h2 id="dev-log-2015-01-01">Dev-Log: 2015-01-01</h2>
+<p>Here’s a quick look at today’s work on the right side design. The right side has a bit of repetition right now, but once the elements are coded an in motion it should al
+leviate this feeling. Also the graphs will look less dorky than what I could do with the pencil tool.</p>
+
+<p><img src="/assets/dev-log/2015-01-01-ui-condensed.png" alt="UI side interfaces condensed" /></p>
+
+<h2 id="dev-log-2015-01-04">Dev-Log: 2015-01-04</h2>
+
+<p>Here’s a preview of the UI left side implemented in openFrameworks. The time skipping is a
+    byproduct of exporting the frames to record this.</p>
+
+<video autoplay="" loop="">
+	<source src="/assets/dev-log/2015-01-04-left-side-in-motion.webm" type="video/webm" />
+	<source src="/assets/dev-log/2015-01-04-left-side-in-motion.mp4" type="video/mp4" />
+	Your browser appears to not support HTML5 video MP4 or webm.
+</video>
+
+<h2 id="dev-log-2015-01-09">Dev-Log: 2015-01-09</h2>
+
+<p>For the radar visualization (top of the right panel) wanted to achieve the look of <a href="https://dribbble.com/shots/1551663-Elements/attachments/236993">this graphic by Anton Repponen</a>, sort of like a warped circular radar, bent at certain points. Previously, I’ve used sequences of bezier curves to create a b-spline (continuous at the second derivative, <a href="http://www.math.ucla.edu/~baker/149.1.02w/handouts/dd_splines.pdf">as described here</a>, and animating it by only controlling the points along the control polygon/a-frame. For example, the four graphs on the left panel use this technique.</p>
+
+<p>For the radar, we just added the third dimension. The control points were constrained to a sphere, so while the spline still retains somewhat of a circular shape, it still appears warped:</p>
+
+<p><img src="/assets/dev-log/2015-01-09-radar-spline.png" alt="radar spline front and side" /></p>
+
+<p>The spline was then just repeated, slightly smaller each time for the concentric rings look. Making the curves anything more than hairline thin was the main challenge behind this animation. From what I’ve found OpenGL 3 refuses to allow anything above 1.0 for glLineWidth, and the conventional solution is to make each line a quad. For a bezier curve, this meant subdividing it into sequences of lines and then making each line a quad with a geometry shader <a href="http://ciechanowski.me/blog/2014/02/18/drawing-bezier-curves/">like so</a>. This worked well in 2D, moving it to 3D has some problem with which way the quad is facing, but for my case it was subtle enough to ignore.</p>
+
+<p>After that I made the spline fade away like a radar giving the final look:</p>
+
+<p><img src="/assets/dev-log/2015-01-09-radar.png" alt="radar visualization screenshot" /></p>
+
+<p>Tomorrow I’ll upload the animation, and hopefully make some progress on the remaining
+components.</p>
+
+<h2 id="dev-log-2015-01-12">Dev-Log: 2015-01-12</h2>
+<p>Alright I didn’t upload the radar animation, but I’ve finished the entire right panel and keyboard making the UI completely statically done. All that’s left is the intro an
+imations and hooking it up to some real system data!</p>
+
+<p>Here’s it running in Linux like a desktop, thankfully no real issues as I’ve been developing entirely in OS X so far.</p>
+
+<p><strong>2018 edit:</strong> <em>This was a Vine video :(</em></p>
+
+<h2 id="dev-log-2015-01-17">Dev-Log: 2015-01-17</h2>
+<p><img src="/assets/dev-log/2015-01-17-elements.png" alt="dexui elements" /></p>
+
+<p>As I finish up the animations, I thought I’d go over the rest of the elements briefly.</p>
+
+<p>The time display is self explanatory. Below it is the waves visualization which is a mesh that is displaced with a texture generated from 2d perlin noise. While I never ended up hooking up the visualizations to actual system stats, the idea was to take a measure of system activity (e.g. cpu activity) and make the waves flatter or larger with less or more activity.</p>
+
+<p>Beneath is the cpu graphs, these are using the same b-spline technique as the radar, but limited to 2d and moving along horizontally. Below that is, again, a 2d perlin noise texture, but this time just displayed as dots rather than used to displace a plane.</p>
+
+<p>On the right, other than the previously described radar there is the network display, which is just connected bezier curves (not via the b-spline technique this time, since I didn’t want the tips to be smooth).</p>
+
+<p>The only element that really had to be hooked up was the keyboard, which needs to respond to any
+keyboard input even if it is to another program (like the terminal running above the UI). To do this
+I followed <a href="http://stackoverflow.com/questions/20943322/accessing-keys-from-linux-input-device">this method</a> to read keyboard input via /dev/input. This let me see every key press, release and
+repeat, but only because I was basically keylogging myself.</p>
+
+<h2 id="dev-log-2015-01-20">Dev-Log: 2015-01-20</h2>
+
+<p>Yesterday was the release of Dex UI. It’s done way better than I ever thought, and since it’s
+garnered so much interested, I’ve been working on putting the <a href="https://github.com/seenaburns/dex-ui">source code on github</a>. More on it later!</p>
+
+<h2 id="dev-log-2015-04-19">Dev-Log: 2015-04-19</h2>
+
+<p>Dex UI was a journey that brought me to realize a great respect and passion for design, and the past few months have been spent quietly pursuing and refining this interest. I’ve been exploring various 3D programs and renderers, learning my way around and finding my place and style. It’s been rough; it’s a completely different world to jump into, but there’s just so much potential that I can’t help but be drawn towards it. But even a few months later, I’m still trying to reach a point where I’m exercising creativity in addition to just developing technique.</p>
+
+<p>I also invested some time in improving the website, as I had grown out of the previous version. The dev log, though originally an experiment, turned out to be hugely motivating and so I made it the main emphasis of the site.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

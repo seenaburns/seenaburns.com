@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="570px" height="226px" viewBox="0 0 570 226" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 40.2 (33826) - http://www.bohemiancoding.com/sketch -->
+    <title>make-build-graph</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Group" transform="translate(1.000000, 1.000000)">
+            <rect id="Rectangle" stroke="#000000" x="0" y="0" width="120" height="56"></rect>
+            <text id="dep.c" font-family="FiraMono-Regular, Fira Mono" font-size="18" font-weight="normal" fill="#000000">
+                <tspan x="33" y="33">dep.c</tspan>
+            </text>
+        </g>
+        <g id="Group-2" transform="translate(237.000000, 1.000000)">
+            <rect id="Rectangle" stroke="#000000" x="0" y="0" width="120" height="56"></rect>
+            <text id="dep.o" font-family="FiraMono-Regular, Fira Mono" font-size="18" font-weight="normal" fill="#000000">
+                <tspan x="33" y="33">dep.o</tspan>
+            </text>
+        </g>
+        <g id="Group" transform="translate(1.000000, 169.000000)">
+            <rect id="Rectangle" stroke="#000000" x="0" y="0" width="120" height="56"></rect>
+            <text id="main.c" font-family="FiraMono-Regular, Fira Mono" font-size="18" font-weight="normal" fill="#000000">
+                <tspan x="26" y="33">main.c</tspan>
+            </text>
+        </g>
+        <g id="Group" transform="translate(449.000000, 88.000000)">
+            <rect id="Rectangle" stroke="#000000" x="0" y="0" width="120" height="56"></rect>
+            <text id="main" font-family="FiraMono-Regular, Fira Mono" font-size="18" font-weight="normal" fill="#000000">
+                <tspan x="38" y="33">main</tspan>
+            </text>
+        </g>
+        <g id="Group-2" transform="translate(237.000000, 169.000000)">
+            <rect id="Rectangle" stroke="#000000" x="0" y="0" width="120" height="56"></rect>
+            <text id="main.o" font-family="FiraMono-Regular, Fira Mono" font-size="18" font-weight="normal" fill="#000000">
+                <tspan x="26" y="33">main.o</tspan>
+            </text>
+        </g>
+        <path d="M132.5,27.5 L228.520831,27.5" id="Line" stroke="#000000" stroke-linecap="square"></path>
+        <path d="M132.5,198.5 L228.520831,198.5" id="Line" stroke="#000000" stroke-linecap="square"></path>
+        <path d="M363.5,26.5 L438.5,88.5" id="Line" stroke="#000000" stroke-linecap="square"></path>
+        <path d="M361.5,198.5 L438.5,144.5" id="Line" stroke="#000000" stroke-linecap="square"></path>
+    </g>
+</svg>

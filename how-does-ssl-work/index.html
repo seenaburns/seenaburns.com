@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>How Does SSL Work | Seena Burns</title>
+
+
+<meta name="description" content="I’ve been having to sit down and actually learn how SSL happens. I mostly knew it from HTTPS as encrypting HTTP / internet browsing but it turns out it also provides the useful functionality of authentication, i.e. how do I know who you say you are. This is pretty useful in the land of services communicating over the network, because not only do you want the communication encrypted but you also want to make sure that you’re only talking to and accepting requests from people you trust.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/how-does-ssl-work/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/how-does-ssl-work/">Dec 11</a> - How Does SSL Work</h1>
+<div class="post-content">
+<p>I’ve been having to sit down and actually learn how SSL happens. I mostly knew it from HTTPS as encrypting HTTP / internet browsing but it turns out it also provides the useful functionality of authentication, i.e. how do I know who you say you are. This is pretty useful in the land of services communicating over the network, because not only do you want the communication encrypted but you also want to make sure that you’re only talking to and accepting requests from people you trust.</p>
+
+<h3 id="authentication-and-the-handshake">Authentication and The Handshake</h3>
+
+<p>An SSL session first starts off with a handshake: a back and forth communication between two machines where they first identify themselves and then set up encryption for the rest of the session. An interesting problem here is even if you have a great encryption mechanism, how do you guarantee you’re communicating with the right person? What stops anyone from just claiming, “Hey it’s me your friend, Google, give me your password”? More accurately, the server presents a public key and you would like some proof that this is actually Google’s public key.</p>
+
+<p>This is addressed by having a third party, a Certificate Authority (CA), verify someone’s identity and then issue out certificates that can be used as proof. As long as you trust the CA isn’t issuing them irresponsibly and they can’t be faked, it works out. A similar example would be a driver’s license: if you want to verify someone’s identity, you can ask to see their driver’s license, trusting the third party that issues the licenses (the government).</p>
+
+<p>The certificate contains a bunch of stuff like version, issuer, validity dates, but most interestingly the server’s public key and the CA’s signature. When a CA issues out a certificate, it at the very least confirms that the public key being presented in the certificate is owned by the machine/organization requesting the certificate (by confirming they have the private key). Then if everything is good, the CA signs the certificate. (The CA is supposed to go through whatever bureaucratic/background checks are needed to make sure that some random person doesn’t just get a certificate claiming to be Google. Not sure how much this actually happens.)</p>
+
+<p>A lot of this depends on public/private key encryption, which is probably what comes up for a developer. The gist is you have two keys, one is publicly shared and the other is kept secret (they’re aptly named). If someone encrypts a message with your public key, it can only be decrypted with your private key so only you can read the message. The other way around works too: if you encrypt something with your private key, it can be verified with the public key (so only you could have encrypted it), which can work as a signature.</p>
+
+<p>So another way of looking at it is the CA provides the service of verifying a public key presented by a server is owned by the organization/service the server is claiming to be. It signs this with it’s private key, so you can verify the certificate was not forged.</p>
+
+<p>There are a lot of CA’s in the world, and companies might even have internal CA’s/infrastructure around this process called Public Key Infrastructure (PKI). A lot of this process seems to come down to if you trust the issuer of the certificate.</p>
+
+<h3 id="the-rest">The rest</h3>
+
+<p>At this point the two machines can be sure each other is who they say they are. They then come up with a temporary/disposable symmetric key that they can use to encrypt the rest of the session. This way different sessions are isolated from each other, and if things get compromised later, saved communications aren’t necessarily compromised.</p>
+
+<p>After that, you’ve got encrypted communication for your application!</p>
+
+<h3 id="other-neat-things">Other neat things</h3>
+
+<ul>
+  <li><strong>Key Stores &amp; Trust Stores</strong>: There are a bunch of different file formats for SSL that might be handy to be aware of:
+    <ul>
+      <li>.pem (public cert, also shows up as .cert/.crt/.cer)</li>
+      <li>.key (has private key for the cert)</li>
+      <li>.p12/.pkcs12 (encrypted container for both public/private key)</li>
+      <li>You might even have a trust store that lists the only services and CAs you trust, which is better than having everyone trust everyone. A trust store is basically just a list of certificates you trust.</li>
+    </ul>
+  </li>
+  <li><strong>Mutual vs. one-way SSL</strong> in mutual SSL, both machines need to present their certs, verify and trust each other. This makes a lot of sense in the land of services. When browsing the web however, this process is one-way. Your computer will verify the server is really Google, but Google is not verifying your computer.</li>
+  <li>This whole process is pretty computationally expensive (I think crypto generally is?), so people like to use a connection pool to amortize the cost of the SSL handshake. With connection pools, connections are kept open so they can be reused by many requests.</li>
+  <li>What’s <strong>SSL/TLS</strong> all about? TLS is newer than SSL, but for the same purpose so they get used interchangeably in conversation.</li>
+</ul>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

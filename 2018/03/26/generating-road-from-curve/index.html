@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Generating road from a curve in Houdini | Seena Burns</title>
+
+
+<meta name="description" content="Inn the car controller post, you can see I’ve
+been living the Kenny asset life. I’m a huge fan of being able to focus on prototyping the gameplay.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/2018/03/26/generating-road-from-curve/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/2018/03/26/generating-road-from-curve/">Mar 26</a> - Generating road from a curve in Houdini</h1>
+<div class="post-content">
+<p>Inn the <a href="/2018/03/02/car-controller/">car controller post</a>, you can see I’ve
+been living the <a href="https://kenney.nl/assets">Kenny asset life</a>. I’m a huge fan of being able to focus on prototyping the gameplay.</p>
+
+<p>Moving forward I’d like to be able to make content (race tracks) quickly, so today I’m going to talk
+about the system I made to transform an arbitrary curve in space into drivable geometry.</p>
+
+<h2 id="process">Process</h2>
+
+<p>I started a curve made with Houdini’s builtin curve SOP, which uses given points as anchors for a
+Bezier curve (or other curve types). Unfortunately, the curve tool is pretty clunky compared to
+others, and it might be easier to define elsewhere and bring in as a series of points.</p>
+
+<p><img src="/assets/2018-03-26-generating-road-from-curve-1.png" alt="houdini procedural road input curve" /></p>
+
+<p class="caption">Input curve</p>
+
+<p>Next I sample points along the curve. Corners with tight curvature need a much higher resolution to
+get smooth geometry, whereas straights can be a rectangle, so I used the facet SOP to consolidate
+colinear points. Also I only want the point data, so I chopped out the line geometry.</p>
+
+<p><img src="/assets/2018-03-26-generating-road-from-curve-2.png" alt="houdini procedural road resampling" /></p>
+
+<p class="caption">Resampled curve</p>
+
+<p>To transform the curve into a surface, I originally had tried sampling lines an using the sweep SOP,
+but this twisted the surface uncontrollably when working in all 3 axes. Instead, I now (for each
+point:</p>
+
+<ol>
+  <li>Get a vector <code class="highlighter-rouge">diffV</code> along the curve. For a given point i, this can be done by averaging the
+differences between i-1,i and i,i+1.</li>
+  <li>Generate a direction vector <code class="highlighter-rouge">crossDir</code>, orthogonal to the road. I can get this with <code class="highlighter-rouge">diffV</code> crossed with
+the road surface’s normal (world up since the road shouldn’t twist)</li>
+  <li>Place new points at <code class="highlighter-rouge">pos(point_i) +/- crossDif * width</code></li>
+  <li>With the points in place, I can create triangles between every 3 points. I originally did this
+manually, but the <code class="highlighter-rouge">poly patch</code> SOP does this for me.</li>
+</ol>
+
+<p><img src="/assets/2018-03-26-generating-road-from-curve-3.png" alt="houdini procedural road generation" /></p>
+
+<p class="caption">Points and lines orthogonal to the road, which form the road geometry when connected</p>
+
+<p>And it becomes a drivable surface! But I’d like to make this surface form ramps with walls, not just a
+paper thin surface. So I follow up by extruding downwards, creating a bottom face. I do another
+pass, projecting this bottom face onto the XZ ground plane.</p>
+
+<p><img src="/assets/2018-03-26-generating-road-from-curve-extrude.png" alt="houdini procedural road extrude" /></p>
+
+<p class="caption">Extruding and projecting onto ground</p>
+
+<p>From here, it’s just some optimizations before exporting. I remove the faces on the ground, and
+weld close points (mainly to clean up the extruded walls where the road is on the ground already),
+and create smoothing groups.</p>
+
+<h2 id="banking">Banking</h2>
+
+<p>Unfortunately when I tried driving it in game, I had all sorts of problems. Collision detection
+really struggled with the triangulation, but adding a suspension instead of a box collider fixed
+most of the jank.</p>
+
+<p>Still, curves that move in 3 axes at once were problems. The car handles poorly on them, usually
+flying off. And, once triangulated, the road would form “walls” because the inner side would rise
+more steeply than the outer side (the Y/XZ ratio is greater).</p>
+
+<p><img src="/assets/2018-03-26-generating-road-from-curve-6.png" alt="houdini procedural road problems" /></p>
+
+<p class="caption">Wall artifacts</p>
+
+<p>One solution to both is to try to bank the turns based on the tightness of the turn. I tried banking
+by a function of the Y/XZ ratio (an estimate of curvature), which I smoothed over several points.
+Unfortunately, I didn’t have a great way to twist the surface, so it ended up just
+lowering/smoothing out the ramps instead of banking. It cleaned the walls but made for a dull road.</p>
+
+<p>My second approach was limiting the amount of climb, e.g. for every unit of XZ, the road can at most
+climb some amount on the Y axis. Critically, I measure this value separately on the inner and outer
+edges, so if the outer edge travels further, it can climb more.</p>
+
+<p>This means each point is a function of the previous point. In Houdini each
+attribute wrangle can only access the attributes of others points before execution, so an iteration
+like this requires a single pass over the whole object, tracking points in an array manually
+iterating.</p>
+
+<p><img src="/assets/2018-03-26-generating-road-from-curve-banking.png" alt="houdini procedural road banking" /></p>
+
+<p class="caption">Banking. Top image shows the difference between the original points and the banked result</p>
+
+<p>There are still a few artifacts that can be cleaned up, but you can see the surface banks a lot for
+the tight turn and the walls have be substantially smoothed.</p>
+
+<p><img src="/assets/2018-03-26-generating-road-from-curve-9.png" alt="houdini procedural road in game" /></p>
+
+<p class="caption">In Game</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

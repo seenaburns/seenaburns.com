@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+
+    <title>Vim Setup For Scala | Seena Burns</title>
+    
+    <meta name="description" content="I personally choose to work in Vim whenever possible, and have spent some time getting a smooth
+experience with Scala. Like with Bash and Unix tools, I enjoy
+reading about other developers’ workflows and tips, and hopefully mine help you!
+
+">
+    
+
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="canonical" href="http://seenaburns.com/Vim-Setup-For-Scala/">
+    <link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700|Fira+Sans:400,700" rel="stylesheet">
+
+    <script>
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-56212244-1', 'auto');
+      ga('send', 'pageview');
+    </script>
+</head>
+
+  <body>
+    <header class="site-header">
+  <div class="title-header">
+    <a href="/"><h3>Seena Burns</h3></a>
+  </div>
+
+  <nav>
+    <ul>
+      <li><a href="/">Blog</a></li>
+      <li><a href="http://thisisnnkd.tumblr.com/">Art Stuff</a></li>
+      <li><a href="https://twitter.com/seenaburns">@seenaburns</a></li>
+      <li><a href="https://github.com/seenaburns/">github</a></li>
+    </ul>
+  </nav>
+</header>
+
+    <div>
+  <header class="post-title">
+    <h1>Vim Setup For Scala</h1>
+    Sep 13, 2017
+  </header>
+  <article>
+    <p>I personally choose to work in Vim whenever possible, and have spent some time getting a smooth
+experience with Scala. Like with <a href="/bash-unix-tools/">Bash and Unix tools</a>, I enjoy
+reading about other developers’ workflows and tips, and hopefully mine help you!</p>
+
+<p>My flavor of Vim is Neovim and my full <a href="https://github.com/seenaburns/dotfiles/blob/master/.config/nvim/init.vim">init.vim + dotfiles are over on
+Github</a>. For working in Scala in Vim, I use:</p>
+
+<p><strong>1. Syntax</strong></p>
+
+<p><a href="https://github.com/derekwyatt/vim-scala">vim-scala</a>, not much to say there.</p>
+
+<p><strong>2. Completion</strong></p>
+
+<p>I use <a href="https://github.com/Shougo/deoplete.nvim">deoplete</a>, and it has worked without issue. However,
+I don’t have strong preferences here and there are many other options in Vim.</p>
+
+<p><strong>2. Jump to File</strong></p>
+
+<p><a href="https://github.com/junegunn/fzf.vim">FZF</a> works really well and really fast. I used to use
+<a href="https://github.com/ctrlpvim/ctrlp.vim">ctrlp</a> but it struggled with the size of the codebase I
+worked in, and FZF works really well with tags. I still fall back onto ctrlp on machines where I
+don’t want to have to install the FZF binary.</p>
+
+<p><strong>3. Jump to definition</strong></p>
+
+<p>ctags + <a href="https://github.com/junegunn/fzf.vim">FZF</a> can get you quite far for jumping to definition.
+If you’ve never used tags before, imagine searching for definitions (e.g. <code class="highlighter-rouge">def ([a-zA-Z0-9]*)</code>,
+along with objects, traits, etc) across your codebase, recording the file and line where they occur.
+You then have an index of definitions that you can quickly search across later. This is all tags
+are, and FZF provides fuzzy search on top of that.</p>
+
+<p>Here’s how I’ve set it up:</p>
+
+<div class="language-vim highlighter-rouge"><pre class="highlight"><code><span class="c">" FZF / Ctrlp for file navigation</span>
+<span class="k">if</span> executable<span class="p">(</span><span class="s1">'fzf'</span><span class="p">)</span>
+  Plug <span class="s1">'/usr/local/opt/fzf'</span>
+  Plug <span class="s1">'junegunn/fzf.vim'</span>
+<span class="k">else</span>
+  Plug <span class="s1">'ctrlpvim/ctrlp.vim'</span>
+<span class="k">endif</span>
+
+<span class="c">" Ripgrep for file indexing, sort of faster, but not really, but also why not use ripgrep for</span>
+everything
+<span class="k">if</span> executable<span class="p">(</span><span class="s1">'rg'</span><span class="p">)</span>
+  <span class="k">let</span> $FZF_DEFAULT_COMMAND <span class="p">=</span> <span class="s1">'rg --files --no-messages "" .'</span>
+<span class="k">endif</span>
+
+<span class="c">" Use FZF for files and tags if available, otherwise fall back onto CtrlP</span>
+<span class="c">" &lt;leader&gt;j will search for tag using word under cursor</span>
+<span class="k">let</span> <span class="nv">g:fzf_command_prefix</span> <span class="p">=</span> <span class="s1">'Fzf'</span>
+<span class="k">if</span> executable<span class="p">(</span><span class="s1">'fzf'</span><span class="p">)</span>
+  nnoremap <span class="p">&lt;</span>leader<span class="p">&gt;</span><span class="k">v</span> <span class="p">:</span>FzfFiles<span class="p">&lt;</span><span class="k">cr</span><span class="p">&gt;</span>
+  nnoremap <span class="p">&lt;</span>leader<span class="p">&gt;</span><span class="k">u</span> <span class="p">:</span>FzfTags<span class="p">&lt;</span><span class="k">cr</span><span class="p">&gt;</span>
+  nnoremap <span class="p">&lt;</span>leader<span class="p">&gt;</span><span class="k">j</span> <span class="p">:</span><span class="k">call</span> fzf#<span class="k">vim</span>#<span class="k">tags</span><span class="p">(</span><span class="s2">"'"</span><span class="p">.</span>expand<span class="p">(</span><span class="s1">'&lt;cword&gt;'</span><span class="p">))&lt;</span><span class="k">cr</span><span class="p">&gt;</span>
+<span class="k">else</span>
+  nnoremap <span class="p">&lt;</span>leader<span class="p">&gt;</span><span class="k">v</span> <span class="p">:</span>CtrlP<span class="p">&lt;</span>Space<span class="p">&gt;&lt;</span><span class="k">cr</span><span class="p">&gt;</span>
+<span class="k">endif</span>
+</code></pre>
+</div>
+
+<p>For ctags, you also need to set up your <code class="highlighter-rouge">~/.ctags</code> file (below is from <a href="https://github.com/derekwyatt/vim-scala/blob/master/ctags/scala.ctags">Derek
+Wyatt’s</a>), and on OSX you need
+to install a newer version of ctags than the preinstalled version:</p>
+
+<div class="highlighter-rouge"><pre class="highlight"><code>--langdef=scala
+--langmap=scala:.scala
+
+--regex-scala=/^[ \t]*((abstract|final|sealed|implicit|lazy)[ \t]*)*(private[^ ]*|protected)?[ \t]*class[ \t]+([a-zA-Z0-9_]+)/\4/c,classes/
+--regex-scala=/^[ \t]*((abstract|final|sealed|implicit|lazy)[ \t]*)*(private[^ ]*|protected)?[ \t]*object[ \t]+([a-zA-Z0-9_]+)/\4/o,objects/
+--regex-scala=/^[ \t]*((abstract|final|sealed|implicit|lazy)[ \t]*)*(private[^ ]*|protected)?[ \t]*((abstract|final|sealed|implicit|lazy)[ \t ]*)*case class[ \t ]+([a-zA-Z0-9_]+)/\6/C,case classes/
+--regex-scala=/^[ \t]*((abstract|final|sealed|implicit|lazy)[ \t]*)*(private[^ ]*|protected)?[ \t]*case object[ \t]+([a-zA-Z0-9_]+)/\4/O,case objects/
+--regex-scala=/^[ \t]*((abstract|final|sealed|implicit|lazy)[ \t]*)*(private[^ ]*|protected)?[ \t]*trait[ \t]+([a-zA-Z0-9_]+)/\4/t,traits/
+--regex-scala=/^[ \t]*type[ \t]+([a-zA-Z0-9_]+)/\1/T,types/
+--regex-scala=/^[ \t]*((abstract|final|sealed|implicit|lazy|override|private[^ ]*(\[[a-z]*\])*|protected)[ \t]*)*def[ \t]+([a-zA-Z0-9_]+)/\4/m,methods/
+--regex-scala=/^[ \t]*((abstract|final|sealed|implicit|lazy|override|private[^ ]*|protected)[ \t]*)*val[ \t]+([a-zA-Z0-9_]+)/\3/V,values/
+--regex-scala=/^[ \t]*((abstract|final|sealed|implicit|lazy|override|private[^ ]*|protected)[ \t]*)*var[ \t]+([a-zA-Z0-9_]+)/\3/v,variables/
+--regex-scala=/^[ \t]*package[ \t]+([a-zA-Z0-9_.]+)/\1/p,packages/
+</code></pre>
+</div>
+
+<p>Afterwards this looks like:</p>
+
+<p class="imgp"><img src="/assets/posts/vim-setup-for-scala/fzf-ctags.png" alt="FZF And ctags in Neovim" /></p>
+
+<p><strong>4. Jump to error</strong></p>
+
+<p>I’ve had success with <a href="https://github.com/aloiscochard/sarsi">Sarsi</a>. I’ll start up sbt with
+sarsi-sbt, and then running neovim from the same directory, sbt errors show up as quickfix errors.
+This works well if you’re already keeping sbt in a separate window/tmux pane, but maybe you’d prefer
+something like <a href="https://github.com/ktvoelker/sbt-vim">sbt-vim</a> that just keeps sbt in the
+background.</p>
+
+<p>I also use <a href="https://github.com/milkypostman/vim-togglelist">vim-togglelist</a> to toggle the quickfix
+window with <code class="highlighter-rouge">&lt;leader&gt;q</code>. <code class="highlighter-rouge">&lt;leader&gt;l</code> is mapped to the location list that other plugins use, like
+<a href="https://github.com/neomake/neomake">Neomake</a>, which I use for rust.</p>
+
+<p><strong>5. Searching &amp; Finding Usages</strong></p>
+
+<p><a href="https://github.com/BurntSushi/ripgrep">Ripgrep</a> holds up to its reputation of being ridiculously
+fast, and I have <code class="highlighter-rouge">alias rgs=rg -i -tscala</code> for search Scala. I also mapped it as a command in vim
+<code class="highlighter-rouge">:Rg</code> but I rarely use this because the number of results that will populate the window.</p>
+
+<h3 id="other">Other</h3>
+
+<p><strong>Debugging &amp; Types</strong></p>
+
+<p>Most of the time, I get by using <code class="highlighter-rouge">println</code> for debugging and putting in a bogus type to see what the
+type error is:</p>
+
+<div class="language-scala highlighter-rouge"><pre class="highlight"><code><span class="c1">// Poor man's type inference
+</span><span class="n">scala</span><span class="o">&gt;</span> <span class="k">val</span> <span class="n">x</span><span class="k">:</span> <span class="kt">Int</span> <span class="o">=</span> <span class="nc">PooledHttp1Client</span><span class="o">()</span>
+<span class="o">&lt;</span><span class="n">console</span><span class="k">&gt;:</span><span class="mi">20</span><span class="k">:</span> <span class="kt">error:</span> <span class="k">type</span> <span class="kt">mismatch</span><span class="o">;</span>
+ <span class="n">found</span>   <span class="k">:</span> <span class="kt">org.http4s.client.Client</span>
+ <span class="n">required</span><span class="k">:</span> <span class="kt">Int</span>
+       <span class="k">val</span> <span class="n">x</span><span class="k">:</span> <span class="kt">Int</span> <span class="o">=</span> <span class="nc">PooledHttp1Client</span><span class="o">()</span>
+</code></pre>
+</div>
+
+<p><strong>Other Tools</strong></p>
+
+<p>I’ve also seen others using</p>
+
+<ul>
+  <li><a href="https://github.com/ktvoelker/sbt-vim">sbt-vim</a>: background sbt within vim</li>
+  <li><a href="http://ensime.org/">Ensime</a>: IDE features for Scala</li>
+</ul>
+
+<p><strong>IntelliJ</strong></p>
+
+<p>Even if you prefer life in an IDE like IntelliJ, Vim can be a quick way of navigating and exploring
+projects. But for some things, I find Vim is not enough. I do occasionally work in IntelliJ, and can
+appreciate</p>
+
+<ul>
+  <li>Context aware completion, e.g. accounting for if you’re using a Twitter future or standard library
+future</li>
+  <li>Debugger. I rarely find myself needing a debugger in Scala, but when I do, it’s hard to work
+without it</li>
+  <li>When I’m spending more time reading code than writing, navigating and exploring code is slightly
+superior. I appreciate the visual editor, and being able to directly jump to <code class="highlighter-rouge">|+|</code>, when it’s your
+first time seeing it can be helpful.</li>
+</ul>
+
+  </article>
+</div>
+
+    <footer>
+  <a href="https://twitter.com/seenaburns" class="footer-link">@seenaburns</a>
+  /
+  <a href="/feed.xml" class="footer-link">RSS</a>
+</footer>
+
+  </body>
+</html>

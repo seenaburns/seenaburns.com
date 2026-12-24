@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Thumbnailing in Isolate: Background workers in Electron | Seena Burns</title>
+
+
+<meta name="description" content="Isolate is a tool I built for myself to view and organize
+art reference/inspiration. It’s a power user tool; it does a few things very fast and well.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/2019/01/02/thumbnailing-in-isolate/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/2019/01/02/thumbnailing-in-isolate/">Jan 02</a> - Thumbnailing in Isolate: Background workers in Electron</h1>
+<div class="post-content">
+<p><a href="https://github.com/seenaburns/isolate">Isolate</a> is a tool I built for myself to view and organize
+art reference/inspiration. It’s a power user tool; it does a few things very fast and well.</p>
+
+<p>While scrolling quickly, images sometimes pop in after a delay, rather than being visible
+immediately as the page scrolls.</p>
+
+<video autoplay="" loop="">
+  <source src="/assets/2019-01-02-thumbnailing-demo-small.mp4" type="video/mp4" />
+  Your browser appears to not support HTML5 video mp4.
+</video>
+
+<p>Is this worth fixing? Is it worth a third rewrite? Probably not. Talking to users, nobody has ever
+mentioned it and I maybe was better off spending my vacation drawing or doing something other
+than coding for 12 hours straight cause that’s what I was supposed to get a break from.</p>
+
+<p>But here were are, and fundamentally the problem is Isolate is loading full sized images to display
+as thumbnails. Even reading locally from disk is not instant for a dozen images at say ~1mb each.
+With some judicious css to ensure the position of visible elements is not affected by offscreen
+images with unknown dimensions size means Chrome can intelligently lazily load these images, but the
+problem is still visible in these few milliseconds when scrolling.</p>
+
+<p>Similar software will thumbnail the images, saving a resized small version of the image. But this is
+computationally expensive, and not something I’d want to do on the same thread handling UI
+interactions (thumbnailing my dir of 500 images takes ~20 seconds), else this goes from a problem of
+barely perceived rendering lag to this-app-is-slow-hold-on-I-have-a-rant-about-Electron.</p>
+
+<h1 id="problem-statement">Problem statement</h1>
+
+<p>To step back, I’ve so far built Isolate in Electron. I want it to be cross-platform because I
+draw/sculpt in Windows, and everything else in OSX. I wish this was not the case; even
+cross-platform frameworks require lots of testing/platform specific work.</p>
+
+<p>I’d like images thumbnailed in a background thread upon opening a directory, and a small store
+with metadata like hash, dimensions and thumbnail for fast querying.</p>
+
+<p>The open questions for me were:</p>
+
+<ul>
+  <li>I’ve heard Javascript is slow, is this too expensive for Javascript?</li>
+  <li>How to communicate with the background thread/process</li>
+  <li>How to package and manage the application lifecycle</li>
+</ul>
+
+<p>I prototyped some different approaches. I learned a lot, much more than just reading about them. For
+the most part, are all workable. This is just my reasoning and experience with the different
+directions I tried:</p>
+
+<ul>
+  <li>C++ prototype (QT, then SDL with intent of imgui)</li>
+  <li>Electron with a compiled daemon communicating locally via http</li>
+  <li>background threads in Electron: service/web workers, Node cluster/worker, second renderer process</li>
+</ul>
+
+<h1 id="cross-platform-fully-c-prototype-qtsdl">Cross platform fully C++ prototype (QT/SDL)</h1>
+
+<p>A task like the above problem statement is straightforward and routine in a reasonably performant
+language with concurrency, and I could just reimplement the whole app in such a language like C/C++.</p>
+
+<p>I started off with a version in QT as a common recommendation and backbone of heavy apps like
+Houdini. Then, because Isolate is fairly simple, I tried SDL to build my own abstractions rather
+than diving too deep into how make QT do what I want.</p>
+
+<p>Thoughts:</p>
+
+<ul>
+  <li>While the background worker is easier, I’d have to reimplement a lot of what I take for granted.
+E.g. layout, swapping thumbnails with full-sized images based on display size, application
+packaging, even establishing my own logging because I don’t have console.log. This means I have
+much more control over the behavior, but also much more code to write, test across platforms and
+maintain.</li>
+  <li>I value not having many abstractions/runtimes in between me and the OS API: it’s nice to be able
+to just spawn a thread like every other application rather than learn how JS does it</li>
+  <li>I am not a productive C++ developer yet. Segfaults are a poor feedback loop. I’m scared of how
+much of C++ is unchecked statically.</li>
+  <li>Isolate is a relatively simple application. Unlike massive 3d applications, it has a few one off
+components with custom interactions and design. I’m not sure I see the value of another
+mental model over the underlying OS Api. Instead I could write an OSX and Windows version with
+maybe as much work.</li>
+</ul>
+
+<p>I like the idea of SDL or equivalent IMGUI. I’d like to try it for a project; It’s slower to
+develop in, but I find it really enjoyable to work from the ground up and make all my own
+abstractions.</p>
+
+<p>I stopped after an initial exploration. I don’t want to spend my time building Isolate I just want
+it to exist, and realistically I’m not going to invest in the development effort involved with this
+approach.</p>
+
+<p>Even I recognized I’d be better off just living with a few images popping and actually spend time
+art’ing.</p>
+
+<h1 id="background-daemon-communicating-over-http">Background daemon, communicating over http</h1>
+
+<p>Instead of rebuilding the ui, I tried leaving the ui in Javascript and deferring computational work
+to a daemon process (which could be any language).</p>
+
+<p>In this prototype, the application execs another binary on startup. The ui communicates with the
+background daemon locally over http, looking much like a typical client/server webapp.</p>
+
+<p>Thoughts:</p>
+<ul>
+  <li>Very quick to prototype, and easy to extend info a functional application. Once I was in Go, all
+the concurrency, thumbnailing and database interaction was a breeze. But here I get to keep the
+ease of development everywhere else.</li>
+  <li>Managing the lifecycle of an extra process was tricky. I had to take care with startup ordering,
+and handling multiple instances running/daemon terminations. Originally the ui was nonfunctional
+without the daemon, but I made it optional to make the app more reliable.</li>
+  <li>Security: previously user interaction is the only interface, but now an unauthenticated http
+server is listening to requests locally. I’ve just been careful to limit the interface to the
+daemon listing files, not taking action.</li>
+  <li>Packaging: with osx/app images the package is just a directory and can include more than one
+binary. On Windows, I’d need the user to move a folder with both binaries. I overvalued the
+simplicity of install, but eventually decided this is okay.</li>
+  <li>I tried Go because of ease of cross compilation, ease of concurrency and my experience from work.
+After forking the daemon I saw roughly 2-4ms of overhead on requests.</li>
+</ul>
+
+<h1 id="background-workers-in-electron">Background workers in Electron</h1>
+
+<p>It would have been prudent to check Javascript is too slow before assuming it. As I understand it, a
+common pattern in interpreted languages like Python, Ruby, Javascript (Node), is to load a compiled
+dynamic library and expose it so it can be called like any other module in the host language. In
+this way, packages exist for Javascript to interact with sqlite and libvips’s
+compiled C/C++ code, which turns out to <a href="https://twitter.com/seenaburns/status/1075458389147144193">as fast as the compiled
+daemon</a>.</p>
+
+<p>So I tried:</p>
+
+<ul>
+  <li>Service/web workers, the way of having background threads in webapps. Neither of which have access
+to Node/Electron’s APIs making reading the original images not possible?</li>
+  <li>Node’s cluster module to fork a duplicate of the Electron renderer process, but it crashed on
+startup because the mismatch between Node and Electron’s flags.</li>
+  <li>Node workers, but these are still experimental and not available unless Node is explicitly
+compiled with them.</li>
+  <li>There’s a pattern in Electron to start a second renderer process with a hidden window and use IPC
+as a way of getting a background process. Doing this worked, but the app was obviously sluggish
+when thumbnailing.</li>
+</ul>
+
+<p>Thoughts:</p>
+
+<ul>
+  <li>Even if I could get it working, communication with workers was challenging to get right. I’m not
+sure I understand the lifecycle with service workers.</li>
+  <li>I thought packaging would be easier in all JS, but native modules need to be compiled for the
+version of Node Electron is using. This complicates the dev and production build. I’m using a lot
+of tools that work like magic (webpack, electron-builder), and I’d like to avoid having to support
+an abnormal usage like I did with <a href="https://github.com/seenaburns/isolate/issues/19">bs-platform</a>.</li>
+</ul>
+
+<h1 id="back-to-the-daemon">Back to the daemon</h1>
+
+<p>It’s fair to say all these approaches are workable, and perhaps I signed some off too early.
+Ultimately, I’d really like Isolate to be as low maintenance as possible, and the daemon seemed to
+suit that well.</p>
+
+<p>I still really like Electron; some tasks a lot faster to do with an interactive gui, and it’s really
+powerful to quickly build tools for myself. As much vitriol as there is around it, I’d love to hear
+more/look into about how people construct large apps that run well like VSCode and Discord.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

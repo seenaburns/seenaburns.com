@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>How Does Color Management Work? | Seena Burns</title>
+
+
+<meta name="description" content="
+  Before all the editing programs started implementing color management, life was easier in the
+digital darkroom. Ignorance was bliss, and I was blissfully unaware that the colors I saw on my
+monitor weren’t likely to match the colors that would be displayed on anyone else’s monitor. - Elle
+Stone, Nine Degrees Below
+
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/how-does-color-management-work/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/how-does-color-management-work/">Aug 04</a> - How Does Color Management Work?</h1>
+<div class="post-content">
+<blockquote>
+  <p>Before all the editing programs started implementing color management, life was easier in the
+digital darkroom. Ignorance was bliss, and I was blissfully unaware that the colors I saw on my
+monitor weren’t likely to match the colors that would be displayed on anyone else’s monitor. - Elle
+Stone, Nine Degrees Below</p>
+</blockquote>
+
+<p>I had two minorly aggravating problems this weekend:</p>
+
+<ol>
+  <li>
+    <p>Colors didn’t match from monitor to monitor. I copied hex values (like <code class="highlighter-rouge">#RRGGBB</code>) from my macbook
+to my Linux desktop but they were noticeably different.</p>
+  </li>
+  <li>
+    <p>Looking at the output of my path tracer, I couldn’t tell if I was handling gamma correctly or if my
+display was inaccurate.</p>
+  </li>
+</ol>
+
+<p>I ended up calibrating my monitors with a borrowed colorimeter. I didn’t really understand color
+management, so I thought “What a great opportunity to figure out what these color profiles sRGBs and
+things actually mean” but oh boy, color management is nuanced and hard. Here’s what I’ve been able
+to piece together so far.</p>
+
+<h2 id="all-the-colors">All the colors</h2>
+
+<p>Here’s a visualization of ALL THE COLORS an average human can see.</p>
+
+<p><img src="/assets/posts/how-does-color-management-work/cie1931xy_blank.png" alt="CIE1931 color space" /></p>
+
+<p class="caption">All the colors (sort of, it’s a 2d plane of a 3d color space). Corresponding wavelengths around the
+edge. From <a href="https://en.wikipedia.org/wiki/CIE_1931_color_space">Wikipedia on the CIE1931 color
+space</a></p>
+
+<p>This is one of the CIE color spaces. I still haven’t internalized the different CIE spaces, but the
+gist is they are mathematical models of color.</p>
+
+<p>Devices (e.g. cameras, displays, printers) aren’t able to represent the whole color space, they have
+a limited color range (gamut).</p>
+
+<p>Here’s the sRGB gamut, and my profiled monitor gamut.</p>
+
+<p><img src="/assets/posts/how-does-color-management-work/gamut-comparison.png" alt="Monitor vs sRGB gamut" /></p>
+
+<p class="caption">sRGB gamut shown by the dotted line compared to the gamut of my profiled gamut of my monitor.</p>
+
+<p>Now importantly, CIE color spaces like CIELAB are absolute (device independent). Each color in the real world
+has exactly one value in CIELAB.</p>
+
+<p>Other “color models” like RGB, HSX, CMYK are relative (device dependent). For example RGB(255,0,0)
+might be solid red… but which red? Just between sRGB and my monitor’s gamut you can see the most
+red corner is different.</p>
+
+<p>There may also be color variations due to:</p>
+
+<ul>
+  <li>different devices (e.g. monitor vs monitor, or print might be more limited than display )</li>
+  <li>normal vs wide gamut</li>
+  <li>manufacturing inconsistencies</li>
+  <li>monitor age</li>
+</ul>
+
+<p>The goal of color management is to achieve consistent color reproduction despite these variations.</p>
+
+<p>What we really need is a frame of reference, a color space, when passing around these relative color
+values. Then you can not only say this is x% red, but also my reds go up to this ABSOLUTE red.
+Someone else could then translate your RGB with your color space into a reference color space (e.g.
+CIELAB) and then translate that CIELAB value into an appropriate RGB value in their color space.</p>
+
+<h2 id="color-spaces-and-profiles">Color Spaces and Profiles</h2>
+
+<p>ICC color profiles are a format for describing a color space. When you profile a device, you end up
+with an ICC profile for it. You might also find them by default on your computer or download them.</p>
+
+<p>With the description of the color space, it is possible to determine the translation between a color space,
+an absolute reference color space, and then to another color space to get the same color. However,
+if the gamuts differ, one color may not exist in the target color space, so you have to approximate
+it (called rendering intents).</p>
+
+<h3 id="srgb">sRGB</h3>
+
+<p>If unspecified, the universally assumed default color space is sRGB. Notably it defines the specific
+red/green/blue primaries, the white point (how warm or cool the white is, D6500 for sRGB) and the
+gamma curve (2.2 - 2.4 for sRGB). sRGB was originally designed as an easily produced color space for
+CRT monitors. <a href="http://ninedegreesbelow.com/photography/srgb-history.html">It’s not so great</a> but it
+does the job.</p>
+
+<p>If you don’t really care about color management, you can hope/assume your monitor color space is
+close enough to sRGB that translating from sRGB to your monitor color space isn’t significantly
+different, and just pretend color management isn’t necessary. I’m sure there are some people that
+are offended I even mention this though.</p>
+
+<h3 id="profiling">Profiling</h3>
+
+<p>Translating to your monitor’s color space is really only as useful as the monitor profile you have
+is accurate.</p>
+
+<p>As an example, if a wide-gamut display is incorrectly treated as a normal (sRGB) gamut monitor,
+colors are much more saturated when displayed. Instead of translating a 100% red sRGB into a lesser
+relative value in a wide-gamut, it gets sent as 100%.</p>
+
+<p>Profiling is the process of measuring your monitor’s color response to generate an accurate color
+profile for it. A hardware device, a colorimeter, measures the color output as known values are put
+on the screen.</p>
+
+<h3 id="managed-vs-unmanaged-applications">Managed Vs Unmanaged applications</h3>
+
+<p>Finally, who uses the color profile?</p>
+
+<p>To start off, color management is very OS dependent (for example, I’ve heard OSX handles wider
+gamuts at an OS level). In Linux, you can set your system color profile, but as from what I’ve heard
+this only sets a value in X. It is the responsibility of applications to manage color translations.
+This is common for image editing programs or browsers to support. OSX’s color picker now lets you
+select a color profile as well, which is pretty neat now that I understand the value of.</p>
+
+<p>As for my original problems, the applications I was working with (alacritty and sxiv) are not color
+managed! So profiling my monitor did nothing for me? At least now I know it is important to use a
+color managed image viewer, and <a href="https://github.com/muennich/sxiv/issues/189">there is an sxiv fork</a>.</p>
+
+<p>Ubuntu mentions this in their <a href="https://help.ubuntu.com/stable/ubuntu-help/color-testing.html">docs about color
+management</a>. With the provided test
+profile to swap red and green, you can see the difference between unmanaged sxiv and managed gnome
+image viewer.</p>
+
+<p><img src="/assets/posts/how-does-color-management-work/color-managed-comparison.png" alt="Color managed vs unmanaged
+applications" /></p>
+
+<p class="caption">Managed gnome image viewer (left) correctly uses the test profile, swapping red and green and
+creating an unpalatable looking coffee. sxiv is unmanaged and does not consider color profiles.</p>
+
+<h2 id="calibrating">Calibrating</h2>
+
+<p>The other side of all this is “calibrating” your monitor, which I’ve been repeatedly told is
+distinctly separate from profiling. If you’ve noticed, profiling is just about measuring your
+monitor’s response.</p>
+
+<p>Calibrating it is about modifying your display output, specifically adjusting:</p>
+
+<ul>
+  <li>the white point</li>
+  <li>the gamma (tonal response)</li>
+  <li>RGB levels, getting “well-behaved” colors (0,0,0 is black, 1,1,1 is white, and if R=G=B it is a neutral gray)</li>
+</ul>
+
+<p>This is done either (or both) by</p>
+
+<ul>
+  <li>modifying the monitor itself (e.g. controls like the buttons on the monitor itself)</li>
+  <li>modifying the videocard: basically loads a photoshop-curves-like function that modifies the
+signal going to the display</li>
+</ul>
+
+<p>Purely for convenience, the videocard settings can be stored in an ICC profile (videocard gamma table
+(vcgt) tags), but calibration is separate from profiling. You don’t have to calibrate the monitor to
+profile it, but if you do you should do calibrate first because it will change the color response
+and you will need a new profile.</p>
+
+<h2 id="summary">Summary</h2>
+
+<p>Recap time:</p>
+
+<ul>
+  <li>Devices don’t have the ability to display the same range of colors</li>
+  <li>Color models (e.g. RGB) are device dependent</li>
+  <li>To be able to reproduce colors from one device to another, you need to be able to translate it
+between color spaces.</li>
+  <li>This is done with ICC color profiles (which define a color space)</li>
+  <li>This is only done by color managed applications</li>
+  <li>Calibration is separate, it lets your correct some problems like your monitor is too red or has
+bad gamma</li>
+</ul>
+
+<p>For my original problems, I think calibrating was what helped me, mainly because I had a really
+really poorly calibrated monitor, especially with gamma.</p>
+
+<p>Because terminals are unmanaged applications, I thought I was out of luck with copying hex values.
+But I found out I can use OSX’s color picker to show hex values in my monitor color space instead of
+sRGB. Copying those hex values over to Alacritty was effectively precomputing the color translation.</p>
+
+<p>It worked! The colors are perceptually the same and even if this is more than any sane person would
+do for a colorscheme, it did confirm my understanding of color spaces!</p>
+
+<h2 id="more">More</h2>
+
+<p>Hopefully that’s a useful starting point to color management. There’s so much more to learn!</p>
+
+<p><a href="http://ninedegreesbelow.com/photography/articles.html">Nine Degrees Below</a> has been the most
+helpful resource I’ve found. It’s approachable, but very thorough and doesn’t hand wave over a lot
+of the details that some explanations do.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

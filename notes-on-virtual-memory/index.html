@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Notes on Virtual Memory | Seena Burns</title>
+
+
+<meta name="description" content="Here are my high-level notes / abridged summary of memory management and virtual memory, mostly (completely) from Operating Systems: Three Easy Pieces.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/notes-on-virtual-memory/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/notes-on-virtual-memory/">Jun 14</a> - Notes on Virtual Memory</h1>
+<div class="post-content">
+<p>Here are my high-level notes / abridged summary of memory management and virtual memory, mostly (completely) from <a href="http://pages.cs.wisc.edu/~remzi/OSTEP/">Operating Systems: Three Easy Pieces</a>.</p>
+
+<h2 id="background">Background</h2>
+
+<p>You may already know about pages and how virtual memory is managed today, but before talking about that, let’s look at some context (or skip ahead).</p>
+
+<h3 id="address-spaces">Address Spaces</h3>
+
+<p>At the start of time, only one program would run on a machine, on physical memory alongside the OS (which was just some functions, basically a library).</p>
+
+<p>Later, CPUs became time shared and multiple programs started being executed concurrently. However, it is too expensive to give the current program all the the physical memory, especially with the over head of saving and restoring a process’s memory to and from disk with each context switch. Memory has to be space shared.</p>
+
+<p><img src="/assets/posts/notes-on-virtual-memory/shared-memory.png" alt="life with one and many processes in memory" /></p>
+
+<p class="caption">Sharing memory. We’ll see later this is more like using base and bounds registers, not paging</p>
+
+<p><strong>Virtual memory</strong> refers to how the OS manages multiple processes sharing physical memory. Each process gets its own <strong>virtual address space</strong>, which gives the process the illusion of having all of the physical memory. The OS manages mapping these address spaces to the shared physical memory.</p>
+
+<p>Ideally this would offer:</p>
+<ul>
+  <li><strong>transparency</strong>: programs act as if they had direct physical memory</li>
+  <li><strong>efficiency</strong>: time and space overhead</li>
+  <li><strong>protection</strong>: isolation between processes</li>
+</ul>
+
+<p>The OS is responsible for managing and accounting for memory. For example maintaining what memory is free vs used, what blocks are owned by what process, and responding to requests to get or free memory.</p>
+
+<h3 id="address-translation">Address Translation</h3>
+
+<p>Every address you see in a program is virtual.</p>
+
+<p>A virtual address points to a location in a process’s address space. The hardware must transform each memory access by converting the virtual address into the corresponding physical address (on the memory manage unit, MMU, part of the CPU).</p>
+
+<p>The OS intervenes to maintain control over how memory is used.</p>
+
+<h3 id="base-and-bounds">Base and Bounds</h3>
+
+<p><strong>Problem</strong>: Given multiple address spaces in memory like the first diagram, how does hardware know where the OS has physically located a process’s address space.</p>
+
+<p><strong>Idea</strong>: OS manages two registers: a base (start) and bounds (end or limit).</p>
+
+<h3 id="segmentation">Segmentation</h3>
+
+<p><img src="/assets/posts/notes-on-virtual-memory/base-and-bounds.png" alt="heap and stack, base and bounds, segmentation example" /></p>
+
+<p class="caption">Base and Bounds Registers and Segmentation</p>
+
+<p><strong>Problem</strong>: base and bounds can lead to terrible <strong>internal fragmentation</strong> with unallocated space between the stack and heap.</p>
+
+<ul>
+  <li><strong>internal fragmentation:</strong> wasted space within an a chunk</li>
+  <li><strong>external fragmentation:</strong> wasted space between chunks</li>
+</ul>
+
+<p><strong>Idea</strong>: Instead, maintain one base and bounds pair per “logical segment” of the address space (code, stack heap)</p>
+
+<p>This also enables <strong>shared memory</strong> between processes, for example code sharing. Protection bits are added (e.g. read-only for shared memory).</p>
+
+<h2 id="paging">Paging</h2>
+
+<p><strong>Problem</strong>: Unfortunately with all these <strong>variable-sized</strong> segments, there can be bad <strong>external fragmentation</strong>. The OS has to search available free blocks, and may have to fail a request for memory if no contiguous free block exists, even if there is enough spread between segments.</p>
+
+<p>Managing free space is simple with <strong>fixed-sized</strong> units. Fixed-sized units don’t suffer from external fragmentation and allocation just returns the next free block.</p>
+
+<p>This is what <strong>paging</strong> is: divide the virtual address space into fixed size units called <strong>pages</strong>. Similarly divide physical memory into fixed size slots called <strong>page frames</strong> (each page frame can hold a single page).</p>
+
+<p><img src="/assets/posts/notes-on-virtual-memory/paging-example.png" alt="paging example" /></p>
+
+<p class="caption">Illustration of pages in the address space, and how they map to physical page frames.</p>
+
+<h3 id="page-tables">Page Tables</h3>
+
+<p>A page table stores the mapping from virtual page number (VPN) to physical frame/page number (PFN/PPN) and metadata. A example simple linear page table is an array, where indexing the array with a VPN gets the appropriate <strong>page table entry (PTE)</strong>.</p>
+
+<p>A PTE will have PFN and some additional metadata, e.g. we generally want:</p>
+
+<ul>
+  <li><strong>valid bit:</strong> e.g. unused/unallocated space in middle is marked invalid</li>
+  <li><strong>protection bits:</strong> read/write/executable</li>
+  <li><strong>present bit:</strong> if it’s present in memory or swapped out</li>
+  <li><strong>dirty bit:</strong> modified since memory</li>
+  <li><strong>reference bit:</strong> track if accessed, useful for page replacement</li>
+</ul>
+
+<p>To translate a virtual address into physical memory, generally the highest order bits are used as the VPN and the remaining the offset into the page. By indexing into the page table, the address can be computed (e.g. PFN * page size + offset).</p>
+
+<p>Page tables can be very large, too large for the processor so they get stored in memory.</p>
+
+<p>For example, a 32-bit address space with 4KB pages has 2^20 virtual pages (2^32/2^12). This means we need 20 bits to index the VPN, or 2^20 translations. At 4 bytes per page table entry, this is 4MB per page table per process.</p>
+
+<p>Review of the terms:</p>
+<ul>
+  <li><strong>Virtual Page Number (VPN)</strong>: id of virtual page</li>
+  <li><strong>Physical Page/Frame Number (PPN/PFN)</strong>: id of physical page (typically used as PFN)</li>
+  <li><strong>Page Table</strong>: map from VPN to PFN</li>
+  <li><strong>Page Table Entry (PTE)</strong>: entry in page table</li>
+</ul>
+
+<h2 id="tlbs-faster-page-translations">TLBs: Faster Page Translations</h2>
+
+<p><strong>Problem</strong>: page tables are in memory, so on every address translation, hardware has to make an extra memory reference to get the VPN to PFN conversion. This is very expensive.</p>
+
+<p><strong>Idea: cache virtual-to-physical page translations</strong>. This is called the translation-lookaside buffer (TLB) (instead of address-translation cache for some reason)</p>
+
+<h3 id="tlb-entry">TLB Entry</h3>
+
+<p>A TLB entry consists of: VPN, PPN and other bits (e.g. valid, protection, dirty bits).</p>
+
+<p>Note valid bit is separate from the PTE valid bit:</p>
+<ul>
+  <li>Invalid PTE: page has not been allocated</li>
+  <li>Invalid TLB entry: not a valid translation (might invalidate on boot)</li>
+</ul>
+
+<p>The TLB is an example of a <strong>fully associative cache</strong>: both VPN and PPN are present. A lookup searches the entire cache in parallel.</p>
+
+<h3 id="tlb-algorithm">TLB Algorithm</h3>
+
+<p>When translating, the page is either in cache or not:</p>
+
+<ul>
+  <li><strong>TLB hit:</strong> get VPN to PFN, compute translation</li>
+  <li><strong>TLB miss:</strong> get PTE from memory (expensive), update TLB, compute translation</li>
+</ul>
+
+<p>TLBs are a good example of locality in data:</p>
+<ul>
+  <li><strong>spatial locality:</strong> nearby data likely used as well (e.g. iterating over an array)</li>
+  <li><strong>temporal locality:</strong> recently used likely used again</li>
+</ul>
+
+<p>Either hardware or the OS could handle a TLB miss. If the hardware handles it, it has to know about the location and format of the page table and entry (less flexible). Otherwise the hardware could raise an exception to a trap handler.</p>
+
+<h3 id="tlb-and-context-switches">TLB and Context switches</h3>
+
+<p><strong>Problem:</strong> if we switch processes, we need to be sure a cached translation does not convert the new process’s addresses to physical memory owned by another process. Flushing the TLB on context switch is possible but expensive</p>
+
+<p><strong>Idea: address space identifier</strong>: Add a field in the TLB entry to label the owner of the translation. Memory requests now need to communicate the requesting process</p>
+
+<h3 id="other">Other</h3>
+
+<p><strong>TLB Coverage</strong>: if a program accesses more pages than can fit in the TLB, performance suffers heavily (TLB thrashes). Possible solution, larger pages, which is common in databases because large randomly accessed data structures in memory.</p>
+
+<h2 id="paging-saving-space">Paging: Saving Space</h2>
+
+<p><strong>Problem:</strong> Even page tables can be too big and consume too much memory.</p>
+
+<h3 id="multi-level-page-tables">Multi-level page tables</h3>
+
+<p><strong>Idea:</strong> Most pages in an address space are invalid, so try to reduce memory used for these. If we have an entire page sized block of invalid page table entries, don’t allocate that page of the page table. This is a <strong>multi-level page table</strong></p>
+
+<p>We can track with a new structure called a <strong>Page Directory</strong>. This is just another name for having a page table which points to the page with the next level of the page table, that has the relevant PTE.</p>
+
+<p>This approach is much more compact, but slower on a TLB miss (at least another level of lookups). Hey more space vs time tradeoffs.</p>
+
+<p>What if page directory gets too big? Add another level!</p>
+
+<h3 id="larger-pages">Larger Pages</h3>
+
+<p><strong>Idea:</strong> Bigger pages, but this leads to <strong>internal fragmentation</strong>, so most pages end up using 4KB (x86) or 8KB. However, <strong>Huge pages</strong> are an option though, with 1MB or 1GB page sizes for example.</p>
+
+<h3 id="inverted-page-tables">Inverted page tables</h3>
+
+<p>Some systems like the PowerPC store an index of every PFN to the VPN currently stored, rather than a mapping from VPN to PFN. Also compact, but finding a page is a search (can use hash table to speed up). This seems less common.</p>
+
+<h2 id="swap">Swap</h2>
+
+<p>Finally, we can reserve a <strong>swap space</strong> on disk to extend memory. The OS can then offload (swap) unneeded or excess pages to disk.</p>
+
+<p>This can be tracked with a <strong>present bit</strong> in the PTE which is set if the page is in memory. If it is not set, this is a <strong>page fault</strong> and the OS needs to swap the page into memory (note this is expensive because of the disk I/O).</p>
+
+<p>Generally, the OS tries to keep a small amount of memory free proactively. When less than a <strong>low watermark</strong> of pages are free, a background thread (swap/page daemon) runs, evicting until a <strong>high watermark</strong> of pages are available. By doing so in batch, it can be more efficient (in I/O). Because swapping is expensive, the <a href="https://en.wikipedia.org/wiki/Page_replacement_algorithm">page replacement
+policy</a> is important.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

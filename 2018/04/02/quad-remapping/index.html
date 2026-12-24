@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Quad Remapping | Seena Burns</title>
+
+
+<meta name="description" content="Last week I finished with road geometry
+in Houdini. This alone is pretty bland; I want to be able to map geometry along the road.
+Specifically, I want to take an arbitrary input quad (four points that form a box) with whatever
+geometry inside the bounds, and map it to a target quad, preserving the relative positions of the
+inner geometry.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/2018/04/02/quad-remapping/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/2018/04/02/quad-remapping/">Apr 02</a> - Quad Remapping</h1>
+<div class="post-content">
+<p><a href="/2018/03/26/generating-road-from-curve/">Last week I finished</a> with road geometry
+in Houdini. This alone is pretty bland; I want to be able to map geometry along the road.
+Specifically, I want to take an arbitrary input quad (four points that form a box) with whatever
+geometry inside the bounds, and map it to a target quad, preserving the relative positions of the
+inner geometry.</p>
+
+<p><img src="/assets/2018-04-02-quad-remapping-problem.png" alt="quad remapping problem" /></p>
+
+<p class="caption">Input shown, target quad outlined</p>
+
+<p>This really smells like a change of basis to me. If I could express the initial corner positions,
+and the target positions as vector spaces, I would just need to find the single transformation
+matrix that would take any point from the intial space to the target space. Here’s where I found out
+how rusty my linear algebra is.</p>
+
+<p>I sort of got somewhere by expressing a 2d space, with the basis vectors being along the diagonals
+of the quad. Then any point could be expressed as a linear combination of these orthogonal axes.
+Remapping is using the same linear combination with the new basis vectors. It worked for corners but
+lots of distortion around points off the basis vectors.</p>
+
+<p><img src="/assets/2018-04-02-quad-remapping-bases-grid.png" alt="quad remapping bases road" /></p>
+
+<p class="caption">Remapping a starting grid, intermediate points distorted</p>
+
+<p>Bummer. This is really haunting me, because I’d really like to believe it’s possible and I’m setting
+it up wrong, but I also question if my example transformation - translating a single corner - is
+even a linear transformation.</p>
+
+<p>At some point I threw out that idea and started to think that instead of diagonals I could take two
+parallel sides of the initial quad, and express each point as a percentage along each line, and then
+a percentage between those two points.</p>
+
+<p>I got a hunch that maybe, like a <a href="https://en.wikipedia.org/wiki/B%C3%A9zier_curve#Quadratic_curves">bezier
+curve</a>, I could identify a point’s
+relative position by computing the percentage along two of the parallel sides of the initial quad,
+getting two P0 and P1. Then I could compute the percentage between P0 and P1. Remapping would
+involve using the same percentages, but with those parallel sides transformed to the target. <a href="https://math.stackexchange.com/questions/315828/transformation-between-square-and-a-polygon">This
+stackexchange
+answer</a>
+backed up my hunch, but generalized to more complex polygons.</p>
+
+<p>Then I realized, textures do this everyday! UV mapping takes a 2d input texture (which is just a
+quad) and maps it to some target geometry. Here it’s a simpler problem, because my target isn’t some
+complex polygon; UV mapping should easily handle texturing a quad. Turns out, it’s the same
+technique, but much more formally described: <a href="https://en.wikipedia.org/wiki/Bilinear_interpolation">Bilinear
+interpolation</a>! Finally, the y/vertical axis
+just needs to be offset along the target quad normal, rather than the world up.</p>
+
+<p><img src="/assets/2018-04-02-quad-remapping-bilinear-grid.png" alt="quad remapping bilinear grid" /></p>
+
+<p class="caption">Bilinear interpolation for grid</p>
+
+<p><img src="/assets/2018-04-02-quad-remapping-road.png" alt="quad remapping road" /></p>
+
+<p class="caption">Original input, repeatedly remapped along a poly strip.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

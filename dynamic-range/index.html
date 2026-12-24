@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Dynamic Range, Exposure And Tonemapping | Seena Burns</title>
+
+
+<meta name="description" content="I want to try to talk about the intuition behind exposure and tonemapping as they’ve been showing up a lot for me, and dealing with luminance is a good introduction to some interesting post processing techniques used in recent games, such as automatic exposure, temporal adaption, and local tonemapping.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/dynamic-range/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/dynamic-range/">Oct 16</a> - Dynamic Range, Exposure And Tonemapping</h1>
+<div class="post-content">
+<p>I want to try to talk about the intuition behind exposure and tonemapping as they’ve been showing up a lot for me, and dealing with luminance is a good introduction to some interesting post processing techniques used in recent games, such as automatic exposure, temporal adaption, and local tonemapping.</p>
+
+<h2 id="dynamic-range">Dynamic Range</h2>
+
+<p><img src="/assets/posts/dynamic-range/hable-apartment.png" alt="Dynamic range example" /></p>
+
+<p class="caption">Example from
+<a href="http://www.gdcvault.com/play/1012351/Uncharted-2-HDR">Hable’s 2010 GDC talk</a>.
+Note the lack of detail in the cello and window; they are clipped to a solid blob of black and white respectively.</p>
+
+<p>As part of properly exposing a scene, whether in the real world or with a render, we have to deal with different levels of light intensity; certain regions like the window are very bright while others like the cello are dark in comparison.</p>
+
+<p>Dynamic range is a term used to refer to the ratio between the minimum and maximum value. We can use it here to say this scene has a large luminance dynamic range because of how dark the cello is (min value) in comparison to how bright the window is (max value).</p>
+
+<p>It is also used to talk about the range of a medium, for example a camera’s acquisition dynamic range or a monitor’s display dynamic range. You might also see it referenced as contrast ratio (e.g. 1000:1) or exposure value stops (EVs) (where 1 EV = 1 “stop” of light = 2x light), but the idea is still the same.</p>
+
+<p>When a region is outside the range of a camera, it is too bright or too dark to capture and represent, and so it gets clamped the limits of the range (pure black or pure white). You can see this happening in the example image. The cello case ended up underexposed (we cannot capture the details in the shadows and the case becomes a block of black) and simultaneously the window is an overexposed block of white.</p>
+
+<p>The problem here is that the world has a massive dynamic range, even in everyday environments, but our mediums have a finite range. So even if you have a camera with a range of 8 EVs (256:1), it might not be able to capture the range of a daylight scene, where direct sunlight is 100,000x as bright as indoor lighting.</p>
+
+<p><img src="/assets/posts/dynamic-range/real-world-luminance.png" alt="Approximate real world luminance values" /></p>
+
+<p class="caption">Very approximate luminance values</p>
+
+<p>The same thing also happens when rendering (both in games and offline rendering) as generally lighting calculations are unclamped (high dynamic range rendering). But, even though this gives the scene a large dynamic range, the output must eventually be converted to the limited range of the display, leading to the same situation as capturing the physical world with the limited range of a camera.</p>
+
+<p>I find it convenient to imagine this as a 1D scale in exposure space:</p>
+
+<p><a href="/assets/posts/dynamic-range/ranges.png"><img src="/assets/posts/dynamic-range/ranges.png" alt="real world and scene vs display and camera dynamic range" /></a></p>
+
+<p class="caption">Rough illustration of relative dynamic range</p>
+
+<p>In terms of the example, the meat of the image is within the camera’s range and properly captured, but certain areas extend past the limits and are clamped to white or black.</p>
+
+<h2 id="exposure">Exposure</h2>
+
+<p>Even though cameras have a limited dynamic range, we are still able to take normal photographs both at night and during the day, without everything being out of range. We are also able to see in both these lighting conditions even though our eyes have a finite dynamic range as well. How? Our eyes do a good job of adjusting to the light intensity of the scene, e.g. by adjusting pupil size to let in more or less light. In photography and graphics, a similar adjustment needs to be made: choosing the correct exposure.</p>
+
+<p>The exposure of an image, specifically the photometric exposure, describes the amount of light that is captured. Exposure depends on two things:</p>
+
+<ol>
+  <li>
+    <p>The scene luminance. If a scene is brighter, more light will reach the camera film/sensor, increasing exposure. The opposite if the scene is darker.</p>
+  </li>
+  <li>
+    <p>The EV adjustment. With a physical camera, exposure is controlled by varying shutter speed (the time film/sensor is exposed), aperture (amount of light physically let through) and ISO (gain/sensitivity). The combination of these settings is the exposure value (EV, like before where +1 EV = 2x light). In computer graphics, an exposure adjustment is a common post-processing step.</p>
+  </li>
+</ol>
+
+<p>To get a well exposed image, where the majority of the subject is centered around a middle gray, we adjust our EV to compensate for the scene luminance (since scene luminance is generally out of our control).</p>
+
+<p><a href="/assets/posts/dynamic-range/hable-apartment-different-evs.png"><img src="/assets/posts/dynamic-range/hable-apartment-different-evs.png" alt="Varying exposures" /></a></p>
+
+<p class="caption">Hable’s example at varying EVs. The lowest EV captures the outside sky well, whereas the highest EV captures the cello details. (Note these EV values are relative to the original exposure)</p>
+
+<p>In terms of the 1D exposure scale, by changing the EV, you shift your entire range over. At 0 EV, most of the room is in range. Decreasing the exposure by 4 stops shifts the range up: the bright outside sky is now well within range but now most of the room is underexposed and clipped to black. Increasing the exposure 4 stops does the opposite, centering the range around the details in the cello, but then what was previously in range is above the limits of the camera range and becomes overexposed and blown out.</p>
+
+<p><a href="/assets/posts/dynamic-range/ranges-ev-shift.png"><img src="/assets/posts/dynamic-range/ranges-ev-shift.png" alt="Varying exposure effect on ev" /></a></p>
+
+<p class="caption">Increasing the exposure centers our range around darker areas of the scene, shifting our range to the left on the EV scale. Some areas that were previously in the range will now be blown out. Decreasing exposure does the opposite.</p>
+
+<p>As an example of what we’ve talked about so far, high dynamic range images are constructed by taking different exposures of the same scene and combining them into a file with a much higher dynamic range than a camera can capture in a single take or a display can show.</p>
+
+<h2 id="tonemapping">Tonemapping</h2>
+
+<p>Adjusting exposure didn’t solve everything as you can probably tell. With the high dynamic range example scene, we still had clipping no matter what we centered our range on (though we were able to focus it on different subjects). This is unfortunately inevitable, but it would be nice if we could use our range a bit more effectively.</p>
+
+<p>Ideally, we would like our shadows and highlights to tail off to their limits rather than suddenly clip when outside our range. Instead of a direct or linear mapping from input to output range, we might also want to squeeze more EVs into the highlights and shadows, to preserve some detail. How we map the range is called tonemapping.</p>
+
+<p>In film photography, we don’t have much control, but a film’s characteristic response curve is a built-in tonemapping. Essentially film reacts more slowly towards the extremes, so the shadows and highlights fall off gently and keep detail.</p>
+
+<p><img src="/assets/posts/dynamic-range/film-characteristic-response-curve.png" alt="Characteristic film response curve" /></p>
+
+<p class="caption">An example characteristic curve for film. At the “toe” and “shoulder” the film tails off to the limits.</p>
+
+<p>With graphics, we have more control than physical cameras because we’re dealing with the unclamped light intensities from HDR rendering. We have all the lighting information from the HDR scene, so we can choose to map this information to our final display range however we want. A common approach though is to create an s-curve similar to camera film (referred to as filmic tonemapping).</p>
+
+<p><a href="/assets/posts/dynamic-range/mirrors-edge-tonemapping-1.jpg"><img src="/assets/posts/dynamic-range/mirrors-edge-tonemapping-1.jpg" alt="Mirrors edge tonemapping example 1" /></a>
+<a href="/assets/posts/dynamic-range/mirrors-edge-tonemapping-2.jpg"><img src="/assets/posts/dynamic-range/mirrors-edge-tonemapping-2.jpg" alt="Mirrors edge tonemapping example 2" /></a></p>
+
+<p class="caption">Examples of tonemapping from Mirror’s Edge: Catalyst, show in <a href="https://www.youtube.com/watch?v=B0sM7ZU0Nwo">Fabien Christen’s GDC 2016 talk</a>. The first shows Linear tonemapping to filmic, and the second shows filmic to a more extreme tonemapping.</p>
+
+<p>In these examples from Fabien Christen’s talk on Mirror’s Edge: Catalyst, you can see how the tonemapping reduces the blowout in the highlights, and gives better distinction between the specular reflections and the diffuse. He also points out after tonemapping the image will look a bit flat, but the point here is to give the range and detail you need for grading and other post processing.</p>
+
+<p>Finally in the 1D scale, this can be visualized as a mapping (of tones!) from the input range to the limited output range.</p>
+
+<p><a href="/assets/posts/dynamic-range/ranges-tonemapping.png"><img src="/assets/posts/dynamic-range/ranges-tonemapping.png" alt="Tonemapping effect on ev range" /></a></p>
+
+<h3 id="further-reading">Further Reading</h3>
+
+<p>With the basic mental model in mind, here are some interesting followups:</p>
+
+<ul>
+  <li><a href="http://www.gdcvault.com/play/1012351/Uncharted-2-HDR">Uncharted 2: HDR Lighting - John Hable</a> - Gamma, filmic tonemapping and AO. Can’t recommend this talk enough, most of this post is trying to walk through the intuition of this talk.</li>
+  <li><a href="http://filmicgames.com/archives/75">Filmic Tonemapping Operators - John Hable</a></li>
+  <li><a href="https://www.youtube.com/watch?v=B0sM7ZU0Nwo">Fabien Christen’s GDC 2016 talk: Lighting Mirror’s Edge: Catalyst</a> - Great overview of the lighting and post processing in a AAA game engine.</li>
+  <li><a href="https://bartwronski.com/2016/09/01/dynamic-range-and-evs/">Image Dynamic Range - Bart Wronski</a> - more rigorous and mathematical coverage of exposure space and more operations like gamma, contrast in addition to exposure and tonemapping.</li>
+  <li><a href="https://placeholderart.wordpress.com/2014/11/21/implementing-a-physically-based-camera-manual-exposure/">Implementing a physically based camera - Placeholder Art </a></li>
+  <li><a href="https://knarkowicz.wordpress.com/2016/01/09/automatic-exposure/">Automatic Exposure - Krzysztof Narkowicz</a></li>
+</ul>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

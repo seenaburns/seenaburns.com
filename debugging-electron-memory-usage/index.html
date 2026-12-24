@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Debugging Electron Memory Usage | Seena Burns</title>
+
+
+<meta name="description" content="
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/debugging-electron-memory-usage/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/debugging-electron-memory-usage/">Jan 21</a> - Debugging Electron Memory Usage</h1>
+<div class="post-content">
+<p><img src="/assets/posts/debugging-electron-memory-usage/activity-monitor-horror.png" alt="Electron memory usage" /></p>
+
+<p>This past week I was working on an image browser I’ve been building in Electron, namely trying to
+figure out why it would hold onto a bunch of memory.</p>
+
+<p>I use this browser for reference images – high res illustrations, renders or photographs – I’ve
+collected. As you navigate directories, the browser loads all the images into a mosaic tile display.
+And because this is local, it’s snappy.</p>
+
+<p><img src="/assets/posts/debugging-electron-memory-usage/image-browser-screenshot.jpg" alt="Image Browser Screenshot" /></p>
+
+<p>The problem is, when I would throw in a search that pulls up all the images, the RSS memory shoots
+up: from a 300MB steady state to ~800MB-1GB. Navigating away doesn’t flush this memory. More notable
+context: this application has very little state (UI state + list of current images), the images are
+the only thing of relevance.</p>
+
+<p>The cheap answer: it’s Electron. And I gave up a few times along the way: there are many layers of
+huge technologies, doing their own optimizations and, not being familiar with any of them, makes it
+difficult to reason about what’s happening.</p>
+
+<h2 id="profiling-with-dev-tools">Profiling with Dev Tools</h2>
+<p>The first thing I did: open the developer tools and try everything!</p>
+
+<p><a href="/assets/posts/debugging-electron-memory-usage/composite-dev-tools-full.png">
+<img src="/assets/posts/debugging-electron-memory-usage/composite-dev-tools.png" alt="Composite Dev Tools Summary" />
+</a></p>
+
+<p class="caption">Click to enlarge</p>
+
+<p>Things I’ve learned here:</p>
+<ul>
+  <li><strong>Memory Patterns</strong>:
+    <ul>
+      <li>Memory doesn’t grow indefinitely with use - not a memory leak.</li>
+      <li>The activity monitor shows the app holds onto memory, even when navigating way from
+searches/directories with images.</li>
+      <li>If I refresh with <code class="highlighter-rouge">cmd-R</code>, everything is flushed, including memory used.</li>
+    </ul>
+  </li>
+  <li><strong>Heap</strong>:
+    <ul>
+      <li>The javascript heap is “only” 7MB, including what seems to be closures, compiled
+code, and representations of DOM elements.</li>
+      <li>Allocations shows the largest object types have barely a few megabytes</li>
+      <li>Between loading a heavy directory, I see kilobytes of allocations, not megabytes</li>
+    </ul>
+  </li>
+  <li>Layers have ~150MB? What’s up with that</li>
+  <li>Site data is all empty, clearing does nothing</li>
+  <li>Frames has reference to every image I’ve loaded so far?</li>
+</ul>
+
+<p>My hunch is it’s a caching issue or unreleased garbage. Navigating across pages retains the memory,
+it grows as images load, but levels off. Given this is a loosely coded prototype, I’m skeptical I
+haven’t been shooting myself in the foot without realizing it.</p>
+
+<p>I spent a lot of time hunting dead ends, thinking it was me retaining references without realizing
+it. For example: why don’t listeners drop when navigating away? Am I handling onclick functions
+correctly? Maybe, because I’m throwing closures at every problem, I’m creating lots of compile code
+junk. No luck varying my code however.</p>
+
+<h2 id="processmemoryusage-forced-gc-globalgc">process.memoryUsage, forced gc (global.gc)</h2>
+<p>Here I looked into trying to force a GC to see what was being retained.</p>
+
+<p>This requires <code class="highlighter-rouge">--expose-gc</code> to be enabled, e.g. by running <code class="highlighter-rouge">electron --js-flags="--expose-gc"</code>, and
+then I can add the following to the renderer:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">logBytes</span><span class="p">(</span><span class="nx">x</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">x</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nx">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1000.0</span><span class="o">*</span><span class="mi">1000</span><span class="p">),</span> <span class="s2">"MB"</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="kd">function</span> <span class="nx">getMemory</span><span class="p">()</span> <span class="p">{</span>
+  <span class="nb">Object</span><span class="p">.</span><span class="nx">entries</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">memoryUsage</span><span class="p">()).</span><span class="nx">map</span><span class="p">(</span><span class="nx">logBytes</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="nx">setInterval</span><span class="p">(</span><span class="nx">getMemory</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Showing</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rss       859.414528 MB
+heapTotal  13.651968 MB
+heapUsed    7.385920 MB
+external  142.377168 MB
+</code></pre></div></div>
+
+<p>This is another view at the JS heap really, which we yet again see is relatively tiny. Nevertheless,
+I tried a periodic forced garbage collection:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">gc</span><span class="p">()</span> <span class="p">{</span>
+  <span class="nb">global</span><span class="p">.</span><span class="nx">gc</span><span class="p">()</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"gc"</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="nx">setInterval</span><span class="p">(</span><span class="nx">gc</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>This dropped down the heap (in one attempt from 17MB to 10MB), but otherwise no effect. I think
+between this, <code class="highlighter-rouge">process.memoryUsage()</code> and the allocations we can have a good sense the problem is
+not the js heap, or unretained references.</p>
+
+<h2 id="sessionclearcache">Session.clearCache</h2>
+<p>I also found a suggestion from another user with image caching problems to use <code class="highlighter-rouge">clearCache</code>, which
+lead me to running the following on the main process (after creating the window):</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">let</span> <span class="nx">remote</span> <span class="o">=</span> <span class="nx">require</span><span class="p">(</span><span class="s1">'remote'</span><span class="p">)</span>
+<span class="kd">function</span> <span class="nx">clearCache</span><span class="p">()</span> <span class="p">{</span>
+  <span class="nx">remote</span><span class="p">.</span><span class="nx">getCurrentWindow</span><span class="p">().</span><span class="nx">webContents</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">clearCache</span><span class="p">(</span><span class="kd">function</span><span class="p">(){</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Cache Cleared"</span><span class="p">)</span>
+  <span class="p">})</span>
+<span class="p">}</span>
+<span class="nx">setInterval</span><span class="p">(</span><span class="nx">clearCache</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Which had zero effect. Likewise using <code class="highlighter-rouge">session.clearStorageData()</code> had no effect.</p>
+
+<p>Looking at the documentation for
+<a href="https://electronjs.org/docs/api/session">session</a> shows it looks it is a property of
+<a href="https://electronjs.org/docs/api/web-contents">WebContents</a>, which renders and controls the
+webpages. Even though that seems promising, <code class="highlighter-rouge">session</code> “Manage browser sessions, cookies, cache,
+proxy settings, etc.”, which sounds much more like the context for web requests (like login session
+in cookies?), and not rendering.</p>
+
+<p>This is confirmed by the <a href="https://github.com/electron/electron/blob/master/atom/browser/api/atom_api_session.cc">electron source for
+session</a>
+which points to the <a href="https://cs.chromium.org/chromium/src/net/http/http_cache.h?dr=CSs&amp;l=59">chromium source for
+HttpCache</a>, where the
+caching logic follows <a href="https://tools.ietf.org/html/rfc7234">RFC 7234</a>: HTTP/1.1 Request/Response
+Caching.</p>
+
+<p>I’m not totally sure this caching excludes images, but in my case, files are being read from disk,
+so in retrospect, it makes sense I didn’t see a difference from calling these methods.</p>
+
+<h2 id="external-memory">External Memory</h2>
+
+<p>At this point, I wanted to know what was up with the 142MB of external memory from
+<code class="highlighter-rouge">process.MemoryUsage()</code>. From the <a href="https://nodejs.org/api/process.html">nodejs documentation</a></p>
+
+<blockquote>
+  <p><strong>heapTotal</strong> and <strong>heapUsed</strong> refer to V8’s memory usage. <strong>external</strong> refers to the memory usage
+of C++ objects bound to JavaScript objects managed by V8.</p>
+</blockquote>
+
+<p>Perhaps the open files, like images, were being buffered? Maybe this reference was held open because
+of something in chromium, like those frames in the dev tools that had the full image.</p>
+
+<p>I took at look at what options are available for memory under <code class="highlighter-rouge">node --v8-options</code>, and eventually
+turned on <code class="highlighter-rouge">--trace_gc</code> and <code class="highlighter-rouge">--trace_gc_verbose</code> to get this log:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Start</span>
+Memory allocator,   used:   8192 KB, available: 2121728 KB
+New space,          used:    793 KB, available:     213 KB, committed:   2048 KB
+Old space,          used:   1314 KB, available:      28 KB, committed:   1424 KB
+Code space,         used:   1232 KB, available:       0 KB, committed:   1648 KB
+Map space,          used:    190 KB, available:       0 KB, committed:    532 KB
+Large object space, used:      0 KB, available: 2121207 KB, committed:      0 KB
+All spaces,         used:   3530 KB, available: 2121449 KB, committed:   5652 KB
+External memory reported:      8 KB
+Total <span class="nb">time </span>spent <span class="k">in </span>GC  : 1.9 ms
+...
+<span class="c"># Load search page (problem)</span>
+Fast promotion mode: <span class="nb">false </span>survival rate: 6%
+   10447 ms: Heap growing <span class="nb">factor </span>1.1 based on <span class="nv">mu</span><span class="o">=</span>0.970, <span class="nv">speed_ratio</span><span class="o">=</span>16419 <span class="o">(</span><span class="nv">gc</span><span class="o">=</span>772398, <span class="nv">mutator</span><span class="o">=</span>47<span class="o">)</span>
+   10447 ms: Grow: old size: 7078 KB, new limit: 13154 KB <span class="o">(</span>1.1<span class="o">)</span>
+   10448 ms: Mark-sweep 7.0 <span class="o">(</span>19.0<span class="o">)</span> -&gt; 6.9 <span class="o">(</span>12.5<span class="o">)</span> MB, 11.4 / 1.5 ms  testing GC <span class="k">in </span>old space requested
+Memory allocator,   used:  12800 KB, available: 2117120 KB
+New space,          used:      4 KB, available:    1003 KB, committed:   1024 KB
+Old space,          used:   5231 KB, available:     532 KB, committed:   6032 KB
+Code space,         used:   1551 KB, available:       0 KB, committed:   2160 KB
+Map space,          used:    295 KB, available:       0 KB, committed:   1044 KB
+Large object space, used:      0 KB, available: 2116599 KB, committed:      0 KB
+All spaces,         used:   7082 KB, available: 2118134 KB, committed:  10260 KB
+External memory reported: 140376 KB
+Total <span class="nb">time </span>spent <span class="k">in </span>GC  : 34.2 ms
+   12651 ms: Memory reducer: high alloc, background
+   12651 ms: Memory reducer: started GC <span class="c">#1</span>
+<span class="c"># Following GC</span>
+Fast promotion mode: <span class="nb">false </span>survival rate: 5%
+   12702 ms: Heap growing <span class="nb">factor </span>1.1 based on <span class="nv">mu</span><span class="o">=</span>0.970, <span class="nv">speed_ratio</span><span class="o">=</span>3159 <span class="o">(</span><span class="nv">gc</span><span class="o">=</span>347424, <span class="nv">mutator</span><span class="o">=</span>110<span class="o">)</span>
+   12702 ms: Grow: old size: 28995 KB, new limit: 39950 KB <span class="o">(</span>1.1<span class="o">)</span>
+   12703 ms: Memory reducer: finished GC <span class="c">#1 (will do more)</span>
+   12703 ms: Mark-sweep 31.5 <span class="o">(</span>52.3<span class="o">)</span> -&gt; 28.4 <span class="o">(</span>37.8<span class="o">)</span> MB, 10.2 / 1.8 ms  <span class="o">(</span>+ 39.2 ms <span class="k">in </span>115 steps since start of marking, biggest step 2.5 ms, walltime since start of marking 52 ms<span class="o">)</span> finalize incremental marking via task GC <span class="k">in </span>old space requested
+Memory allocator,   used:  38696 KB, available: 2091224 KB
+New space,          used:    100 KB, available:     906 KB, committed:   1024 KB
+Old space,          used:  20641 KB, available:     571 KB, committed:  25488 KB
+Code space,         used:   5746 KB, available:       0 KB, committed:   6256 KB
+Map space,          used:    810 KB, available:       0 KB, committed:   1556 KB
+Large object space, used:   1796 KB, available: 2090703 KB, committed:   1832 KB
+All spaces,         used:  29095 KB, available: 2092180 KB, committed:  36156 KB
+External memory reported:   6351 KB
+</code></pre></div></div>
+
+<p>My impression here is <strong>used</strong> refers to currently live (not garbage), <strong>available</strong> is something
+about available virtual memory address space, and <strong>committed</strong> is what has already been requested
+of the address space.</p>
+
+<p>The things that stick out to me here:</p>
+<ul>
+  <li>All spaces (mostly driven by old space) continues to grow (larger than my previous heap measures?)</li>
+  <li>External memory jumps up and then back down</li>
+</ul>
+
+<p>Thus began the Googling. From a link I comment on a github issue (which I sadly cannot find anymore), I learned
+RSS is a bad measure, allocators try not to  return memory back to the OS when possible (this makes
+sense if requesting memory is so expensive). <a href="http://jayconrod.com/posts/55/a-tour-of-v8-garbage-collection">A tour of V8: Garbage
+Collection</a> was helpful here. Amongst
+many other things, it mentions V8 lazily sweeps:</p>
+
+<blockquote>
+  <p>All this memory doesn’t necessarily have to be freed up right away though, and delaying the
+sweeping won’t really hurt anything. So rather than sweeping all pages at the same time, the
+garbage collector sweeps pages on an as-needed basis until all pages have been swept.</p>
+</blockquote>
+
+<p>I resigned to believing that these images get buffered in external memory, V8 freely takes as much
+memory as the OS will let it even if it is for garbage, and then even when cleaning up garbage, it
+does not release requested memory back to the OS.</p>
+
+<p><strong>Note:</strong> In hindsight, now that I know what was actually wrong, I think it’s fair to question these
+very hand-wavy assumptions.</p>
+
+<h2 id="reading-the-documentation">Reading the Documentation</h2>
+
+<p>A few weeks passed and I came back to the problem, with this nagging feeling that I didn’t really
+understand what was happening. After many failed attempts at trying to get
+<a href="https://github.com/bnoordhuis/node-heapdump">node-heapdump</a> set up, I did another sweep of Googling
+for similar problems, leading me to read various pages of the <a href="https://electronjs.org/docs/api">available Electron
+APIs</a>:</p>
+
+<ul>
+  <li>I dug into the on-disk storage to see if there was any disk cache that was getting pulled into
+memory.</li>
+  <li>For a brief moment, I thought <a href="https://electronjs.org/docs/api/native-image">NativeImage</a> might be
+an optimization for my use case, instead of <code class="highlighter-rouge">file://</code> references.</li>
+  <li>I retried getting the memory usage for both main and renderer process.</li>
+</ul>
+
+<p>I found Electron has it’s own <a href="https://electronjs.org/docs/api/process">Process APIs</a> on top of
+Node’s, including <code class="highlighter-rouge">process.getProcessMemoryInfo()</code> and <code class="highlighter-rouge">process.getSystemMemoryInfo()</code>. I
+turned these on (same way as <code class="highlighter-rouge">process.MemoryUsage()</code>, but they return KB):</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Start</span>
+workingSetSize       58.612 MB
+peakWorkingSetSize        0 MB
+privateBytes         21.852 MB
+sharedBytes          86.444 MB
+total              8388.608 MB
+free               3179.868 MB
+
+<span class="c"># Continued usage</span>
+workingSetSize     1113.160 MB
+peakWorkingSetSize        0 MB
+privateBytes        496.812 MB
+sharedBytes         621.408 MB
+total              8388.608 MB
+free                 16.728 MB
+
+<span class="c"># Tabbing to a different app, but otherwise doing nothing</span>
+workingSetSize      705.212 MB
+peakWorkingSetSize        0 MB
+privateBytes        489.312 MB
+sharedBytes         211.476 MB
+total              8388.608 MB
+free                980.384 MB
+</code></pre></div></div>
+
+<p>From this I found:</p>
+<ul>
+  <li>Electron will truly eat free memory (documentation defines as “The total amount of memory not
+being used by applications or disk cache.”) until it gets pressure from the OS. Maybe this is a
+combination of disk cache from loading the images because working set size and previous measures
+of RSS don’t match up with how much of free gets used</li>
+  <li>Tabbing out seems to return a fair amount of memory.</li>
+</ul>
+
+<p>I was ready to resign to my previous hypothesis again: this is just an aggressive allocator.</p>
+
+<h2 id="web-frames">Web Frames</h2>
+<p>The next morning, still frustrated, I did a last check on links I had saved, and went through the
+devtools again. I had no luck before but I thought I’d try figuring out what’s up with those
+“frames” and their links to full res images.</p>
+
+<p>Here, <a href="https://www.chromium.org/developers/design-documents/displaying-a-web-page-in-chrome">How Chromium Displays Web
+Pages</a> was
+enlightening, especially from understanding the layers of abstraction in Chromium (and Electron),
+useful context. Though what came of this was me looking further in to WebFrames, ultimately
+<a href="https://electronjs.org/docs/api/web-frame">Electron’s WebFrame API</a>.</p>
+
+<p>What luck: here I have another resource usage API <code class="highlighter-rouge">webFrame.getResourceUsage()</code>:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="p">{</span><span class="nx">webFrame</span><span class="p">}</span> <span class="o">=</span> <span class="nx">require</span><span class="p">(</span><span class="s1">'electron'</span><span class="p">)</span>
+<span class="kd">function</span> <span class="nx">getMemory</span><span class="p">()</span> <span class="p">{</span>
+  <span class="c1">// `format` omitted  (pads + limits to 15 characters for the output)</span>
+  <span class="kd">function</span> <span class="nx">logMemDetails</span><span class="p">(</span><span class="nx">x</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kd">function</span> <span class="nx">toMb</span><span class="p">(</span><span class="nx">bytes</span><span class="p">)</span> <span class="p">{</span>
+      <span class="k">return</span> <span class="p">(</span><span class="nx">bytes</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1000.0</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)).</span><span class="nx">toFixed</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="p">}</span>
+
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span>
+      <span class="nx">format</span><span class="p">(</span><span class="nx">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+      <span class="nx">format</span><span class="p">(</span><span class="nx">x</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="nx">count</span><span class="p">),</span>
+      <span class="nx">format</span><span class="p">(</span><span class="nx">toMb</span><span class="p">(</span><span class="nx">x</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="nx">size</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"MB"</span><span class="p">),</span>
+      <span class="nx">format</span><span class="p">(</span><span class="nx">toMb</span><span class="p">(</span><span class="nx">x</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="nx">liveSize</span><span class="p">)</span> <span class="o">+</span><span class="s2">"MB"</span><span class="p">)</span>
+    <span class="p">)</span>
+  <span class="p">}</span>
+
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span>
+    <span class="nx">format</span><span class="p">(</span><span class="s2">"object"</span><span class="p">),</span>
+    <span class="nx">format</span><span class="p">(</span><span class="s2">"count"</span><span class="p">),</span>
+    <span class="nx">format</span><span class="p">(</span><span class="s2">"size"</span><span class="p">),</span>
+    <span class="nx">format</span><span class="p">(</span><span class="s2">"liveSize"</span><span class="p">)</span>
+  <span class="p">)</span>
+  <span class="nb">Object</span><span class="p">.</span><span class="nx">entries</span><span class="p">(</span><span class="nx">webFrame</span><span class="p">.</span><span class="nx">getResourceUsage</span><span class="p">()).</span><span class="nx">map</span><span class="p">(</span><span class="nx">logMemDetails</span><span class="p">)</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'------'</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="nx">setInterval</span><span class="p">(</span><span class="nx">getMemory</span><span class="p">,</span> <span class="mi">5000</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Start</span>
+        object           count            size        liveSize
+        images               0          0.00MB          0.00MB
+       scripts               0          0.00MB          0.00MB
+cssStyleSheets               1          0.01MB          0.01MB
+xslStyleSheets               0          0.00MB          0.00MB
+         fonts               0          0.00MB          0.00MB
+         other               0          0.00MB          0.00MB
+
+<span class="c"># After searching</span>
+        object           count            size        liveSize
+        images             694       1022.10MB        879.37MB
+       scripts               0          0.00MB          0.00MB
+cssStyleSheets               1          0.01MB          0.00MB
+xslStyleSheets               0          0.00MB          0.00MB
+         fonts               0          0.00MB          0.00MB
+         other               1          0.00MB          0.00MB
+</code></pre></div></div>
+
+<p>Okay, this is finally looking REALLY promising. Luckily for me, Electron also exposes
+<code class="highlighter-rouge">webFrame.clearCache()</code>:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Manually clear by pressing c</span>
+<span class="nb">document</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'keydown'</span><span class="p">,</span> <span class="nx">e</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="k">if</span> <span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">key</span> <span class="o">==</span> <span class="s1">'c'</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nx">webFrame</span><span class="p">.</span><span class="nx">clearCache</span><span class="p">()</span>
+    <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'CLEARED'</span><span class="p">)</span>
+  <span class="p">}</span>
+<span class="p">})</span>
+</code></pre></div></div>
+
+<p>Result, printing with RSS now:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Just images, after exiting search, invoking webFrame.clearCache</span>
+rss 885.157888 MB
+object           count            size        liveSize
+images             695       2083.41MB       1940.65MB
+...
+CLEARED
+rss 533.31968 MB
+object           count            size        liveSize
+images               0          0.00MB          0.00MB
+...
+</code></pre></div></div>
+
+<p>Yay, it’s something! My suspicion is, this being a single page app, there is no navigating away to
+flush the cache from the current page. I’ve since added this call on every directory change, and
+I’ve seen better drops in RSS: usually from 900MB to 300MB, but in the test I ran for the blog post,
+I’m actually still seeing 150MB kept open in external memory. From extra tests I ran, I think these
+buffers are temporary however.</p>
+
+<p>From the <a href="https://github.com/electron/electron/blob/master/atom/renderer/api/atom_api_web_frame.cc">Electron
+source for web
+frame</a>,
+this method actually deals with the <a href="https://cs.chromium.org/chromium/src/third_party/WebKit/public/platform/WebCache.h">Webkit
+WebCache</a>.
+There’s a <code class="highlighter-rouge">SetCapacity()</code> method that isn’t currently exposed by Electron. I wonder if it would be useful
+here, to stop images from ever being cached beyond what’s currently displayed. I looked a bit
+further to try to find the logic for image caching, but called it a day.</p>
+
+<h2 id="extra-thoughts">Extra thoughts</h2>
+
+<p>I at least have a decent idea where this memory is coming from. The experience has given me a few
+thoughts (mainly more questions):</p>
+
+<ul>
+  <li>
+    <p><strong>Is Memory (RSS) even a performance measure?:</strong></p>
+
+    <p>I only noticed this is because I went looking for it. As a user, I can’t tell when this cache
+flushing enabled or disabled. Desert Golf, with 18MB of RSS, taxes my computer more than this
+application.</p>
+
+    <p>Now, I get frustrated with the Slack desktop app as much as the next guy, but I feel like I’m
+missing something with RSS as a performance measure. I keep seeing screenshots of excessive memory
+use, but if it’s available, what’s the harm? I can think maybe this takes away from disk cache,
+maybe it causes extra paging (what if you never reach your memory limits though?), maybe causes
+useful memory to be thrown out of CPU caches because of the excessive memory/garbage created&gt; I’m
+not sure how much a in-memory cache of unused images would affect these things though. If anyone
+has thoughts I would really appreciate learning more about this.</p>
+  </li>
+  <li>
+    <p><strong>Electron experiences: The good and The Layers of Complexity</strong>:</p>
+
+    <p>My experience with electron has been really positive. I set out with the idea that this would
+be a prototype, and I would move to something else when I need to. So far I haven’t needed to, and
+the space of cross-platform GUIs is not as easy, approachable or carefree as flippant comments
+about Electron make it seem.</p>
+
+    <p>The biggest problem for me was navigating the separate layers of complexity: Chromium, Node, V8
+and Electron. Each of these are huge domains in themselves, and (clearly from the rambles of this
+post), I fumbled around looking for what exists where, who owns what. Now, I have a much better
+sense, and could say that I mistakenly looked at views of the heap usage again and again when it
+clearly wasn’t the problem. But to be fair, I think the prospect of having to deal with another
+performance issue, say CPU, would be daunting.</p>
+
+    <p>I think it’s fair to say such a simple app, could be easily moved to a lighter platform.</p>
+  </li>
+  <li>
+    <p><strong>I should have asked</strong>:</p>
+
+    <p>As I can see now, I was a developer working in a domain I don’t have experience in. Clearly there are
+people who work on the internals of Chromium, Node and Electron. I really should have sought those
+people out, and asked on IRC instead of flailing around, not understanding the fundamental
+overview of the pieces involved.</p>
+  </li>
+  <li>
+    <p><strong>These numbers don’t line up</strong>:
+You’ll notice in the last log output, RSS is ~900MB and image
+live size is over 1.9GB. Not to mention, if I do the same search the app does, I see</p>
+
+    <div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;</span> find <span class="nb">.</span> <span class="nt">-iname</span> <span class="s1">'*tb*'</span> | xargs <span class="nt">-I</span> % <span class="nb">cp</span> % ~/Desktop/tmp/
+<span class="o">&gt;</span> <span class="nb">du</span> <span class="nt">-chs</span> ~/Desktop/tmp/
+78M	~/Desktop/tmp/
+78M	total
+</code></pre></div>    </div>
+
+    <p>I’m not sure how 78Mb of images becomes hundreds along the way. The external memory still nags at
+me too.</p>
+  </li>
+</ul>
+
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

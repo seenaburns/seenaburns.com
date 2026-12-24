@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Vim Setup For Rust | Seena Burns</title>
+
+
+<meta name="description" content="One of my favorite things about Rust is the stellar tooling, and it’s led to a Vim setup I’m pretty
+happy with. A lot of this is similar to my setup for Scala the notable additions are Neomake and
+Racer.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/vim-setup-for-rust/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/vim-setup-for-rust/">Sep 16</a> - Vim Setup For Rust</h1>
+<div class="post-content">
+<p>One of my favorite things about Rust is the stellar tooling, and it’s led to a Vim setup I’m pretty
+happy with. A lot of this is similar to my <a href="/vim-setup-for-scala/">setup for Scala</a> the notable additions are <a href="https://github.com/neomake/neomake">Neomake</a> and
+<a href="https://github.com/racer-rust/vim-racer">Racer</a>.</p>
+
+<p>My flavor of Vim is Neovim and my full <a href="https://github.com/seenaburns/dotfiles/blob/master/.config/nvim/init.vim">init.vim + dotfiles are over on
+Github</a>. For working in
+Rust in Vim, I use:</p>
+
+<p><strong>1. Syntax</strong></p>
+
+<p><a href="https://github.com/rust-lang/rust.vim">rust-lang/rust.vim</a> I’m just using the syntax support, but
+it also has Syntastic and rustfmt support if that’s your thing.</p>
+
+<p><strong>2. Completion</strong></p>
+
+<p>If there’s one thing to have, it’s <a href="https://github.com/racer-rust/vim-racer">Racer</a>. Racer provides
+context sensitive Rust code completion (for your code, standard library and dependencies). I pair
+this with <a href="https://github.com/Shougo/deoplete.nvim">deoplete</a> out of personal preference.</p>
+
+<p>From what I can tell, deoplete alone completes previously used words. Racer adds completions based
+on context, available definitions from imports, and dependencies:</p>
+
+<p><img src="/assets/posts/vim-setup-for-rust/racer-completion-1.png" alt="Racer vim completion for rust" /></p>
+
+<p class="caption">Completion based on what is imported: <code class="highlighter-rouge">flip_normals</code> is defined in another module. Additionally,
+<code class="highlighter-rouge">g:racer_experimental_completer</code> is enabled for arguments and return types</p>
+
+<p><img src="/assets/posts/vim-setup-for-rust/racer-completion-2.png" alt="Racer vim completion for rust" /></p>
+
+<p class="caption">Completion for available modules</p>
+
+<p><strong>3. Jump to File</strong></p>
+
+<p><a href="https://github.com/junegunn/fzf.vim">FZF</a> works really well and really fast. I’ll still fall back
+onto <a href="https://github.com/ctrlpvim/ctrlp.vim">CtrlP</a> when I don’t have the FZF binary installed.</p>
+
+<p><strong>4. Jump to Definition</strong></p>
+
+<p><a href="https://github.com/racer-rust/vim-racer">Racer</a> also provides code navigation via jump to
+definition and opening docs.</p>
+
+<p><img src="/assets/posts/vim-setup-for-rust/racer-jump-to-def.png" alt="Racer vim jump to definition for rust" /></p>
+
+<p class="caption">Jumping to <code class="highlighter-rouge">std::io::Write</code> source</p>
+
+<p>Honestly, even though Racer is superior, I still end up using FZF + ctags because <a href="http://seenaburns.com/vim-setup-for-scala/">I do the same
+thing for Scala</a>. If you haven’t heard of ctags, it’s
+essentially doing a one time regex search for definitions (e.g. functions, traits) to create an
+index that you can efficiently search through later (e.g. here with FZF). I’ve heard of some ctag
+plugins for rust like <a href="https://github.com/dan-t/rusty-tags">rusty-tags</a>, but I just end up using
+these rules in my <code class="highlighter-rouge">~/.ctags</code>:</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>--langdef=Rust
+--langmap=Rust:.rs
+--regex-Rust=/^[ \t]*(#\[[^\]]\][ \t]*)*(pub[ \t]+)?(extern[ \t]+)?("[^"]+"[ \t]+)?(unsafe[ \t]+)?fn[ \t]+([a-zA-Z0-9_]+)/\6/f,functions,function definitions/
+--regex-Rust=/^[ \t]*(pub[ \t]+)?type[ \t]+([a-zA-Z0-9_]+)/\2/T,types,type definitions/
+--regex-Rust=/^[ \t]*(pub[ \t]+)?enum[ \t]+([a-zA-Z0-9_]+)/\2/g,enum,enumeration names/
+--regex-Rust=/^[ \t]*(pub[ \t]+)?struct[ \t]+([a-zA-Z0-9_]+)/\2/s,structure names/
+--regex-Rust=/^[ \t]*(pub[ \t]+)?mod[ \t]+([a-zA-Z0-9_]+)/\2/m,modules,module names/
+--regex-Rust=/^[ \t]*(pub[ \t]+)?(static|const)[ \t]+(mut[ \t]+)?([a-zA-Z0-9_]+)/\4/c,consts,static constants/
+--regex-Rust=/^[ \t]*(pub[ \t]+)?(unsafe[ \t]+)?trait[ \t]+([a-zA-Z0-9_]+)/\3/t,traits,traits/
+--regex-Rust=/^[ \t]*(pub[ \t]+)?(unsafe[ \t]+)?impl([ \t\n]*&lt;[^&gt;]*&gt;)?[ \t]+(([a-zA-Z0-9_:]+)[ \t]*(&lt;[^&gt;]*&gt;)?[ \t]+(for)[ \t]+)?([a-zA-Z0-9_]+)/\5 \7 \8/i,impls,trait implementations/
+--regex-Rust=/^[ \t]*macro_rules![ \t]+([a-zA-Z0-9_]+)/\1/d,macros,macro definitions/
+</code></pre></div></div>
+
+<p><img src="/assets/posts/vim-setup-for-rust/fzf-ctags.png" alt="FZF and ctags for Rust in Vim" /></p>
+
+<p class="caption">Searching for Material with FZF and ctags</p>
+
+<p><strong>5. Compile on save + Jump to Error</strong></p>
+
+<p>For Rust, I’ve been using <a href="https://github.com/neomake/neomake">Neomake</a> which I have compile on
+every save. Errors and warnings populate the location list, which you can use to jump to error, and
+a sidebar for visual feedback. I also find
+<a href="https://github.com/milkypostman/vim-togglelist">vim-togglelist</a> a nice addition for toggling the
+location list with <code class="highlighter-rouge">&lt;leader&gt;l</code>.</p>
+
+<p><img src="/assets/posts/vim-setup-for-rust/neomake.png" alt="Neomake for Rust" /></p>
+
+<p class="caption">Neomake error reporting: sidebar markings and location list on save</p>
+
+<p>However, it wouldn’t be Vim without having some bizarre edge case. When exitting with <code class="highlighter-rouge">:wq</code> Neomake
+kicks off a Cargo check process that holds the lock and never exits, and I would have to manually
+kill it to be able to compile again. This led me to this fun snippet:</p>
+
+<div class="language-vim highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">" Neomake</span>
+<span class="c">" Gross hack to stop Neomake running when exitting because it creates a zombie cargo check process</span>
+<span class="c">" which holds the lock and never exits. But then, if you only have QuitPre, closing one pane will</span>
+<span class="c">" disable neomake, so BufEnter reenables when you enter another buffer.</span>
+<span class="k">let</span> <span class="nv">s:quitting</span> <span class="p">=</span> <span class="m">0</span>
+<span class="k">au</span> <span class="nb">QuitPre</span> *<span class="p">.</span>rs <span class="k">let</span> <span class="nv">s:quitting</span> <span class="p">=</span> <span class="m">1</span>
+<span class="k">au</span> <span class="nb">BufEnter</span> *<span class="p">.</span>rs <span class="k">let</span> <span class="nv">s:quitting</span> <span class="p">=</span> <span class="m">0</span>
+<span class="k">au</span> <span class="nb">BufWritePost</span> *<span class="p">.</span>rs <span class="k">if</span> <span class="p">!</span> <span class="nv">s:quitting</span> <span class="p">|</span> Neomake <span class="p">|</span> <span class="k">else</span> <span class="p">|</span> <span class="k">echom</span> <span class="s2">"Neomake disabled"</span><span class="p">|</span> <span class="k">endif</span>
+<span class="k">let</span> <span class="nv">g:neomake_warning_sign</span> <span class="p">=</span> <span class="p">{</span><span class="s1">'text'</span><span class="p">:</span> <span class="s1">'?'</span><span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="other">Other</h3>
+
+<p><strong>Debugging + Types</strong></p>
+
+<p>Most of the time, I’m getting by with <code class="highlighter-rouge">println!</code> for debugging. I rarely need type inspection in
+Rust, but when I do, I do my typical hack of putting in a bogus type like int and seeing what
+the compilers gives as an expected and actual type.</p>
+
+<p><strong>Cargo Watch</strong></p>
+
+<p>I’m always working in a tmux session, so I use <a href="https://github.com/passcod/cargo-watch">cargo-watch</a>
+in separate window (e.g. <code class="highlighter-rouge">cargo watch -x check</code>). For <code class="highlighter-rouge">check</code> this is redundant with Neomake, but
+you still may want to scroll through errors or use another command like <code class="highlighter-rouge">cargo watch -x test</code></p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

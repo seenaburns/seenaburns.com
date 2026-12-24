@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Linux Containers: What, Why, How | Seena Burns</title>
+
+
+<meta name="description" content="It’s about 5 years after the container hype started, and to be honest, I’m still at the
+what-even-are-these stage. So last week I spent some time looking at them! In this post I mostly
+want to summarize:
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/linux-containers-what-why-how/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/linux-containers-what-why-how/">Jan 15</a> - Linux Containers: What, Why, How</h1>
+<div class="post-content">
+<p>It’s about 5 years after the container hype started, and to be honest, I’m still at the
+what-even-are-these stage. So last week I spent some time looking at them! In this post I mostly
+want to summarize:</p>
+
+<ul>
+  <li>Why containers</li>
+  <li>What/how containers (the mental model)</li>
+  <li>Other options?</li>
+</ul>
+
+<p>To start with, containers (Linux Containers, Docker, rkt) refer to a method of runtime isolation,
+adding spawned processes to Linux namespaces (isolation) and cgroups (resource limits). Commonly,
+when people talk about containers, they’re also referring to an archive format to ship around the
+necessary data to instantiate a container.</p>
+
+<h2 id="what-problems-do-containers-address">What problems do containers address?</h2>
+
+<h3 id="packaging">Packaging</h3>
+<p>We’d like to be able to capture all the runtime dependencies (code libraries, artifacts, config
+files and runtime environment (e.g. environment variables)) needed to run an application into an
+archive that can be freely delivered to another machine. This especially varies across languages and
+ecosystems.</p>
+
+<p>In an ideal world, there would be no implicit dependencies, no environment dependent bugs, and no
+dependency version conflicts with other applications.</p>
+
+<h3 id="runtime-isolation">Runtime Isolation</h3>
+<p>Once we deploy an application, we want consistent behavior regardless of whatever other applications
+are running on the same machine. Ideally, the process is isolated from the host and other
+applications, the process does not have access to unspecified resources (i.e. the packaging format
+truly captures all dependencies) and applications cannot interfere with each other.</p>
+
+<h3 id="other-benefits">Other benefits</h3>
+
+<p>Usually containers are mentioned for a bunch of other benefits too:</p>
+
+<ul>
+  <li><strong>Environment consistency</strong>: For application devs, containers give a way to specify a consistent,
+predictable environment. If it runs on a developer machine, it can run anywhere (e.g.  test
+environments, production): no environment specific bugs!</li>
+  <li><strong>Standardized deployment unit</strong>: By standardizing an encompassing packaging format and a runtime
+for any application, containers become the unit of applications enabling higher level
+infrastructure like schedulers.</li>
+  <li><strong>Portability</strong>: Once you’ve packaged a container, anywhere that can run a container can run it
+without extra work.</li>
+  <li><strong>Separation of concerns</strong>: Containers draw a line between infrastructure and application. An
+application developer just cares about dependencies, but shouldn’t need to know about the host
+machine’s configuration. On the infrastructure side, this limits the extent of weird quirky
+applications to build around.</li>
+  <li><strong>Utilization</strong>: If we can isolate applications and define resource limits, containers become a
+unit of scaling instead of a host or virtual machine. We can more tightly pack applications into a
+single machine with less overhead of head room. We can possibly run processes with different
+resource needs together (e.g. disk bound vs cpu bound? No idea if that’s actually a good idea in
+practice)</li>
+  <li><strong>Security</strong>: In theory, isolating applications and limiting privileges sounds great, but security
+seems like a big point of contention between containers and alternatives (e.g. VMs, BSD Jails). I
+haven’t dug too far into this, but it seems like there’s a lot that can be done to harden
+containers (apparmor, seccomp are words I’ve encountered).</li>
+</ul>
+
+<p>Containers sound great, but the effectiveness comes down to how well applications are packaged and
+isolated in reality. Other tools approach these problems different like virtual machines for
+runtime isolation, configuration management (e.g. puppet/ansible) for host configuration and
+dependencies, or tarballs/RPMs as packages.</p>
+
+<h2 id="how-they-work">How they work</h2>
+
+<p>Under the hood, containers are just another archive format for packaging and combination of Linux
+namespaces and cgroups for isolation. Docker seems to be the default container choice, so I dug into
+what it does.</p>
+
+<h3 id="packaging-1">Packaging</h3>
+
+<p>Docker packs everything you need for your application into a <a href="https://github.com/moby/moby/blob/master/image/spec/v1.md">Docker
+Image</a>. Images include metadata (e.g.
+entry point, environment variables, args, resource limits) and all the files/directories needed for
+the contained application. Rather an manually create an archive, images are more conveniently
+specified by a Dockerfile, which contains instructions to build an image (e.g. a base, directories,
+how to install dependencies), like <a href="https://docs.docker.com/get-started/part2/#define-a-container-with-dockerfile">this
+example</a>:</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FROM python:2.7-slim
+WORKDIR /app
+ADD . /app
+RUN pip install --trusted-host pypi.python.org -r requirements.txt
+CMD ["python", "app.py"]
+</code></pre></div></div>
+
+<p>Really, an image could just be a tarball, and the build file would just describe how to copy files
+before archiving. But, Docker optimizes images by creating them as read-only layers. An image starts
+with a base, and then each layer after specifies the diff. Rather than redundant tarballs, many
+images with the same base can share large portions of the image. If a container modifies a file
+during its runtime, it is copied into a small writeable layer, and Docker uses specific <a href="https://docs.docker.com/engine/userguide/storagedriver/">storage
+drivers</a> that can resolve a file reference
+into its location in the layers.</p>
+
+<p>The advantage is builds are faster (layers can be cached), images take less space (e.g. all
+containers may share the same base), and startup and teardown is faster (only allocate the writeable
+space).</p>
+
+<h3 id="runtime-isolation-1">Runtime Isolation</h3>
+
+<p>The fundamental Linux features that isolate a process are cgroups (resource limits) and namespaces
+(isolated views of resources).</p>
+
+<h4 id="cgroups">Cgroups</h4>
+
+<p><a href="https://wiki.archlinux.org/index.php/cgroups">Cgroups</a> provide a way to specify and enforce
+resource limits, namely memory limits and cpu utilization. For example, you can specify a process
+group gets 1GB of memory before it swaps, or 10% of CPU time.</p>
+
+<h4 id="linux-namespaces">Linux namespaces</h4>
+
+<p>Linux namespaces let us isolate resources for a process group: a process cannot see the other
+resources outside its namespace.</p>
+
+<p>The possible namespaces via <a href="http://man7.org/linux/man-pages/man7/namespaces.7.html">the man page on namespaces</a>:</p>
+
+<ul>
+  <li><strong>Network (Network devices, stacks, ports, etc.)</strong>: Isolate processes into their own network (by
+isolating network devices, IP stacks, ports, firewalls, and more). It is possible to create a
+network link between namespaces, providing “a pipe-like abstraction”</li>
+  <li><strong>Mount (Mount points)</strong>: A namespace gets its own mount table, and can mount/unmount directories
+without affecting others.</li>
+  <li><strong>PID (Process IDs)</strong>: Isolates process IDs. Namespaced PIDs get mapped to an actual PID. Notably
+the first process gets PID 1 within a container (if a child process dies it gets reparented to PID
+1).</li>
+  <li><strong>User (User and group IDs)</strong>: Isolate user and group IDs. Like PIDs, mapped to an actual user ID
+outside the namespace, so a process can have full privileges within the user namespace as UID 0,
+but is mapped to a normal, unprivileged user externally.</li>
+  <li><strong>UTS (Hostname and domain name)</strong>: Isolate system identifiers from <code class="highlighter-rouge">gethostname</code> and
+<code class="highlighter-rouge">getdomainname</code></li>
+  <li><strong>IPC (System V IPC, POSIX message queues)</strong>: Isolate interprocess communication resources like
+message queues.</li>
+  <li><strong>Cgroup (Cgroup root directory)</strong>: Here for completeness, but minor: limits the view of other
+cgroups</li>
+</ul>
+
+<p>When docker instantiates an image into a container, it must:</p>
+
+<ul>
+  <li>create the process</li>
+  <li>set cgroup limits</li>
+  <li>move the process into new namespaces and new root</li>
+  <li>instantiate the namespaces and environment, particularly mounting the filesystem from the image
+and setting up the network to link to the external world.</li>
+</ul>
+
+<p>But at the end of the day, it’s just a Linux process.</p>
+
+<p><a href="https://www.infoq.com/articles/build-a-container-golang">This article</a> was also pretty helpful, it
+shows a simplified container by creating a child process, setting the namespace and pivoting the
+root.</p>
+
+<h2 id="more">More?</h2>
+
+<p>I’m finding I learn best by finding a mental model for a technology, and this is how I view
+containers. I also tried running <code class="highlighter-rouge">strace</code> on docker when starting <code class="highlighter-rouge">docker run hello-world</code> and
+thankfully found nothing too unexpected:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Setting some cgroups</span>
+<span class="o">[</span>pid 20418] mkdirat<span class="o">(</span>AT_FDCWD, <span class="s2">"/sys/fs/cgroup/memory/docker/03dd30fd0992dccf8d166d7963f150c96286be38e05c29ccb2947f2e317564f3"</span>, 0755<span class="o">)</span> <span class="o">=</span> 0
+<span class="o">[</span>pid 20418] openat<span class="o">(</span>AT_FDCWD, <span class="s2">"/sys/fs/cgroup/memory/docker/03dd30fd0992dccf8d166d7963f150c96286be38e05c29ccb2947f2e317564f3/cgroup.procs"</span>, O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0700<span class="o">)</span> <span class="o">=</span> 6
+<span class="o">[</span>pid 20418] fcntl<span class="o">(</span>6, F_GETFL<span class="o">)</span>           <span class="o">=</span> 0x8001 <span class="o">(</span>flags O_WRONLY|O_LARGEFILE<span class="o">)</span>
+<span class="o">[</span>pid 20418] fcntl<span class="o">(</span>6, F_SETFL, O_WRONLY|O_NONBLOCK|O_LARGEFILE<span class="o">)</span> <span class="o">=</span> 0
+<span class="o">[</span>pid 20418] write<span class="o">(</span>6, <span class="s2">"20419"</span>, 5<span class="o">)</span>        <span class="o">=</span> 5
+...
+<span class="c"># Clone and create new namespaces</span>
+<span class="o">[</span>pid 20419] clone<span class="o">(</span>strace: Process 20420 attached
+ &lt;unfinished ...&gt;
+<span class="o">[</span>pid 20420] getpid<span class="o">()</span>                    <span class="o">=</span> 20420
+<span class="o">[</span>pid 20420] close<span class="o">(</span>6<span class="o">)</span>                    <span class="o">=</span> 0
+<span class="o">[</span>pid 20420] prctl<span class="o">(</span>PR_SET_NAME, <span class="s2">"runc:[1:CHILD]</span><span class="se">\0</span><span class="s2">r"</span><span class="o">)</span> <span class="o">=</span> 0
+<span class="o">[</span>pid 20420] unshare<span class="o">(</span>CLONE_NEWNS|CLONE_NEWUTS|CLONE_NEWIPC|CLONE_NEWPID|CLONE_NEWNET<span class="o">)</span> <span class="o">=</span> 0
+...
+<span class="c"># Mounting into image fs? Setting up environment?</span>
+<span class="o">[</span>pid 20422] mount<span class="o">(</span><span class="s2">"/var/lib/docker/overlay2/2abdd3efa33d576f71671374bd4a8bfd9f1e5a90f7d9e4ea67573ec18d68c1f6/merged"</span>, <span class="s2">"/var/lib/docker/overlay2/2abdd3efa33d576f71671374bd4a8bfd9f1e5a90f7d9e4ea67573ec18d68c1f6/merged"</span>, 0xc4200e5e20, MS_BIND|MS_REC, NULL &lt;unfinished ...&gt;
+<span class="o">[</span>pid 20422] &lt;... mount resumed&gt; <span class="o">)</span>       <span class="o">=</span> 0
+<span class="o">[</span>pid 20422] <span class="nb">stat</span><span class="o">(</span><span class="s2">"/var/lib/docker/overlay2/2abdd3efa33d576f71671374bd4a8bfd9f1e5a90f7d9e4ea67573ec18d68c1f6/merged/proc"</span>, <span class="o">{</span><span class="nv">st_mode</span><span class="o">=</span>S_IFDIR|0755, <span class="nv">st_size</span><span class="o">=</span>4096, ...<span class="o">})</span> <span class="o">=</span> 0
+<span class="o">[</span>pid 20422] mount<span class="o">(</span><span class="s2">"proc"</span>, <span class="s2">"/var/lib/docker/overlay2/2abdd3efa33d576f71671374bd4a8bfd9f1e5a90f7d9e4ea67573ec18d68c1f6/merged/proc"</span>, <span class="s2">"proc"</span>, MS_NOSUID|MS_NODEV|MS_NOEXEC, NULL<span class="o">)</span> <span class="o">=</span> 0
+<span class="o">[</span>pid 20422] <span class="nb">stat</span><span class="o">(</span><span class="s2">"/var/lib/docker/overlay2/2abdd3efa33d576f71671374bd4a8bfd9f1e5a90f7d9e4ea67573ec18d68c1f6/merged/dev"</span>, <span class="o">{</span><span class="nv">st_mode</span><span class="o">=</span>S_IFDIR|0755, <span class="nv">st_size</span><span class="o">=</span>4096, ...<span class="o">})</span> <span class="o">=</span> 0
+...
+</code></pre></div></div>
+
+<p>There’s obviously a lot more if you want to dig into it, even as noted by the <code class="highlighter-rouge">runc</code> and
+<code class="highlighter-rouge">containerd</code> in the strace output.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

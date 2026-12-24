@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Seena Burns</title>
+
+
+<meta name="description" content="Devlog of Seena Burns
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/2019/06/20/recreating-offf-opening-shot/">Jun 20</a> - Recreating the OFFF by Night opening shot in Houdini</h1>
+<div class="post-content">
+<p>Dev log time. I’ve been back in Houdini again, mesmerized by the <a href="https://vimeo.com/184360631">OFFF By Night
+2016</a> title sequence.</p>
+
+<iframe src="https://player.vimeo.com/video/184360631" width="550" height="300" frameborder="0" allow="autoplay; fullscreen" allowfullscreen=""></iframe>
+
+<p>There are a ton of amazing shots in here, but today I’m just looking at the opening shot.
+Director <a href="http://www.williamarnold.tv/#/offf-by-night/">William Arnold</a> and artist
+<a href="https://www.instagram.com/eparizi/">eparizi</a> have some behind the scenes experiments, but no
+indication of to how (other than “sop solver”)</p>
+
+<p>After a few experiments, here’s what I’ve gotten to:</p>
+
+<video autoplay="" loop="" controls="" poster="/assets/2019-06-20-flat-surfaces-expand.png">
+  <source src="/assets/2019-06-20-flat-surfaces-expand.mp4" type="video/mp4" />
+  Your browser appears to not support HTML5 video mp4.
+</video>
+
+<p><img src="/assets/2019-06-20-flat-surfaces-expand.png" alt="offf by night 2016 mill recreation" /></p>
+
+<p>I’m decently happy with this recreation, but would love to hear if anyone (esp the artists on it!)
+can break down the effect better.</p>
+
+<h2 id="the-breakdown">The Breakdown</h2>
+
+<p>The setup is not that complicated: a bunch of thin grid geo repeated and passed into a SOP solver.
+A solver gives you the previous frame as input, and you modify how the next frame should look, the
+basis of simulations.</p>
+
+<p>After the solver, the color and vertical position is applied. There is no shading here, separating
+the layers vertically is just to fix the z-fighting as they overlap.</p>
+
+<p><a href="/assets/2019-06-20-houdini-node-graph-top.png"><img src="/assets/2019-06-20-houdini-node-graph-top.png" alt="offf by night 2016 mill sop node graph" />
+</a></p>
+
+<p class="caption">SOP level node graph</p>
+
+<p>Well the meat of what’s happening is in the solver itself.</p>
+
+<ul>
+  <li>Every frame, we’re sampling some random activating points (from the <code class="highlighter-rouge">scatter</code> node above, passed in as an input).</li>
+  <li>For each point in the stripes, we see if they are within some <code class="highlighter-rouge">RADIUS</code> of activating points. These
+points are now activated.</li>
+  <li>Activated are given a velocity proportional to their distance to the activating point. There’s a
+lot of extra logic to make sure the points don’t move back, and only the top line of the stripe
+moves, the bottom is static. Additionally, only affect points in the hemisphere above the
+activating point, so points aren’t pushed backwards.</li>
+</ul>
+
+<p>With some drag this gives a neat bursting growth, and as long as the radius of affected points is
+roughly greater than the max distance travelled by each point, the layers give the allusion of not
+overlapping.</p>
+
+<p><a href="/assets/2019-06-20-sovler-node-graph.png"><img src="/assets/2019-06-20-sovler-node-graph.png" alt="offf by night 2016 mill solver node graph" />
+</a></p>
+
+<p class="caption">Solver node graph</p>
+
+<p><img src="/assets/2019-06-20-debug-vel.png" alt="debug velocities" /></p>
+
+<p class="caption">Debug viz of velocities</p>
+
+<p>And roughly the <code class="highlighter-rouge">VEX</code> involved:</p>
+
+<div class="language-c highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// find_active_and_dir</span>
+<span class="kt">int</span> <span class="n">pchandle</span> <span class="o">=</span> <span class="n">pcopen</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s">"P"</span><span class="p">,</span> <span class="err">@</span><span class="n">P</span><span class="p">,</span> <span class="n">ch</span><span class="p">(</span><span class="s">"radius"</span><span class="p">),</span> <span class="n">chi</span><span class="p">(</span><span class="s">"max_points"</span><span class="p">));</span>
+
+<span class="err">@</span><span class="n">group_active</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">pcnumfound</span><span class="p">(</span><span class="n">pchandle</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+    <span class="err">@</span><span class="n">group_active</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+
+    <span class="n">v</span><span class="err">@</span><span class="n">active_center</span> <span class="o">=</span> <span class="n">pcfilter</span><span class="p">(</span><span class="n">pchandle</span><span class="p">,</span> <span class="s">"P"</span><span class="p">);</span> <span class="c1">// avg(centers);</span>
+<span class="p">}</span>
+
+<span class="c1">// set_vel (only applied to active group)</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">v</span><span class="err">@</span><span class="n">active_center</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="err">@</span><span class="n">P</span><span class="p">.</span><span class="n">z</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">vector</span> <span class="n">to_active_center</span> <span class="o">=</span> <span class="p">(</span><span class="err">@</span><span class="n">active_center</span> <span class="o">-</span> <span class="err">@</span><span class="n">P</span><span class="p">)</span> <span class="o">*</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">};</span>
+    <span class="n">v</span><span class="err">@</span><span class="n">dir</span> <span class="o">=</span> <span class="n">normalize</span><span class="p">(</span><span class="n">to_active_center</span><span class="p">)</span> <span class="o">*</span> <span class="o">-</span><span class="mi">1</span> <span class="o">*</span> <span class="p">{</span><span class="mi">0</span><span class="p">.</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">};</span>
+    <span class="k">if</span> <span class="p">(</span><span class="err">@</span><span class="n">dir</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+        <span class="err">@</span><span class="n">dir</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="kt">float</span> <span class="n">dist</span> <span class="o">=</span> <span class="n">distance</span><span class="p">(</span><span class="n">v</span><span class="err">@</span><span class="n">active_center</span><span class="p">,</span> <span class="err">@</span><span class="n">P</span><span class="p">);</span>
+    <span class="kt">float</span> <span class="n">dist_scaling</span> <span class="o">=</span> <span class="err">`</span><span class="n">chs</span><span class="p">(</span><span class="s">"../find_active_and_dir/radius"</span><span class="p">)</span><span class="err">`</span> <span class="o">-</span> <span class="n">dist</span><span class="p">;</span>
+    <span class="n">v</span><span class="err">@</span><span class="n">vel</span> <span class="o">=</span> <span class="err">@</span><span class="n">dir</span> <span class="o">*</span> <span class="n">ch</span><span class="p">(</span><span class="s">"vel_scale"</span><span class="p">)</span> <span class="o">*</span> <span class="n">dist_scaling</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<video autoplay="" loop="" controls="">
+  <source src="/assets/2019-06-20-motion-experiment.mp4" type="video/mp4" />
+  Your browser appears to not support HTML5 video mp4.
+</video>
+
+<p class="caption">Motion test</p>
+
+<p>Currently this overly uses above (greater z), like to determine the hemisphere. This breaks down if
+you rotate the points as well. This should be turned into forward, say with a dot product of an
+initial forward vector</p>
+
+<h2 id="what-could-be-better">What could be better</h2>
+
+<p>Unfortunately when you spend your time recreating something, it becomes more about copying exactly
+than just making something good in its own way.</p>
+
+<p>I’m not 100% happy with the motion, and I think it’s still simpler than what happens in the real
+sequence. For example, I’m fundamentally lacking these interactions:</p>
+
+<p><img src="/assets/2019-06-20-delayed-effect.png" alt="offf by night the mill delayed effect" /></p>
+
+<p class="caption">Delay: the bottom yellow stripe grows after the initial movement, but is at the center of impact</p>
+
+<p><img src="/assets/2019-06-20-expand-effect.png" alt="offf by night the mill expand effect" /></p>
+
+<p class="caption">Expand: the red stripe grows outward after the inital burst, making it more growth-like and not like
+a rounded lump</p>
+
+<p>I’m not convinced this is a <a href="https://forums.odforce.net/topic/25534-differential-curve-growth/">differential curve
+growth</a> like where I first saw
+shots from the title sequence, but the motion is definitely more entrancing than what I have.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

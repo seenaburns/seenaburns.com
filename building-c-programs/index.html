@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Building C Programs | Seena Burns</title>
+
+
+<meta name="description" content="I’ve wanted to understand more about the process of  how source code gets compiled and packaged with
+its dependencies into a deployable artifact. I’m starting with C, since most things either follow
+the C way of doing things or get compared to it.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/building-c-programs/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/building-c-programs/">Dec 09</a> - Building C Programs</h1>
+<div class="post-content">
+<p>I’ve wanted to understand more about the process of  how source code gets compiled and packaged with
+its dependencies into a deployable artifact. I’m starting with C, since most things either follow
+the C way of doing things or get compared to it.</p>
+
+<p>I’d like to start filling in some gaps in my knowledge like:</p>
+
+<ul>
+  <li>What are the steps of building a C program? A compiler? Linker? What else?</li>
+  <li>What are those .o files that come out?</li>
+  <li>How does source code depend on other files? How does the compiler package dependencies?</li>
+  <li>What are libraries? How are they different, how do I make them? Dynamic vs static?</li>
+</ul>
+
+<h2 id="file-types">File types</h2>
+
+<p>When dealing with C, we have four different types of files:</p>
+
+<ul>
+  <li>
+    <p><strong>Source code</strong> (<code class="highlighter-rouge">*.c</code> files)</p>
+
+    <p>Source files contain function definitions</p>
+  </li>
+  <li>
+    <p><strong>Header files</strong> (<code class="highlighter-rouge">*.h</code> files)</p>
+
+    <p>If we don’t define a function signature before using it, the compiler will complain. We include
+header files, which contain function declarations, when we want source files to reference
+externally defined functions.</p>
+  </li>
+  <li>
+    <p><strong>Object files</strong> (<code class="highlighter-rouge">*.o</code> files)</p>
+
+    <p>Object files are the output of a compiler. They are contain function definitions in binary form
+(machine code), but haven’t been packaged into an executable yet and may contain references to
+symbols.</p>
+  </li>
+  <li>
+    <p><strong>Binary executables</strong></p>
+
+    <p>Executables are the output of the linker, which links a number of object files together to form a
+file that can be directly executed. Sometimes just called binaries.</p>
+  </li>
+</ul>
+
+<p>But wait, here’s another file type for free!</p>
+
+<ul>
+  <li>
+    <p><strong>Libraries</strong> (<code class="highlighter-rouge">.a</code> for static libraries, <code class="highlighter-rouge">*.so</code> for dynamic libraries)</p>
+
+    <p>Libraries are just object files joined together into one file. Conceptually, they do they same
+thing as object files: they contain binary forms of function definitions. They can be linked with
+other object files and libraries to form a binary.</p>
+
+    <p>Static libraries are packaged into the executable at compile time like other object files. Dynamic
+libraries let us defer loading until runtime.</p>
+  </li>
+</ul>
+
+<h2 id="building-our-source-code">Building our source code</h2>
+
+<p>Building our code is the process of taking our source code to an executable. Without digging into
+the internals of a compiler, for C this involves:</p>
+
+<ul>
+  <li>
+    <p><strong>Preprocessor</strong> (source/header files to expanded source)</p>
+
+    <p>The preprocessor is responsible for transforming source code as indicated by the preprocessor
+directives. For example the preprocessor replaces the line <code class="highlighter-rouge">#include "header.h</code> with the entire
+contents of <code class="highlighter-rouge">header.h</code>. <code class="highlighter-rouge">#define</code> is another common directive used for macros and
+constants, where the preprocessor can replace all instances of a defined keyword.</p>
+
+    <p>The compiler invokes the preprocessor automatically before it runs, so all it sees are the
+processed source files.</p>
+  </li>
+  <li>
+    <p><strong>Compiler</strong> (expanded source -&gt; object files)</p>
+
+    <p>With the processed source code, the compiler turns source code into binary versions of the source
+code, the object files. Object files can be packaged together into a library by a separate tool.</p>
+  </li>
+  <li>
+    <p><strong>Linker</strong> (object files -&gt; executable)</p>
+
+    <p>The linker takes object files and libraries and combines them into an executable, resolving any
+external symbols in the process.</p>
+  </li>
+</ul>
+
+<p>The build C process is actually even simpler logically than the file types we mentioned.</p>
+
+<p>Header files are just source files that get preprocessed into other files, not a separate concept.
+By convention, header files contain just function declarations, but you can include anything a
+source file can, and people commonly do (like with single header file libraries).</p>
+
+<p>Libraries, again, are just object files packaged together. A library is like an uncompressed zip or
+tar archive and I like to think of it as a bunch of object files <code class="highlighter-rouge">cat</code>‘d together with an index at
+the top.</p>
+
+<p>So really what we have are <strong>source files</strong> (source and header files), <strong>intermediates</strong> (object
+files and libraries) and the final <strong>target</strong> (binaries). You may consider a library the final
+target of your build depending on if you’re building an executable or not.</p>
+
+<h2 id="building-in-action">Building in action</h2>
+
+<p>Let’s check out how this maps to the simplest of examples:</p>
+
+<div class="language-c highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// main.c</span>
+<span class="kt">int</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+  <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># compile main.c into an object file, main.o</span>
+gcc <span class="nt">-c</span> main.c
+<span class="c"># link main.o into an executable</span>
+gcc main.o <span class="nt">-o</span> main
+</code></pre></div></div>
+
+<p>Cool! We’ve compiled a source file into an object file (<code class="highlighter-rouge">main.o</code>) and then linked it into an
+executable (<code class="highlighter-rouge">main</code>).</p>
+
+<h3 id="single-source-dependency">Single source dependency</h3>
+
+<p>Okay now let’s add a source file dependency:</p>
+
+<div class="language-c highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// add.h</span>
+<span class="kt">int</span> <span class="n">add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">);</span>
+</code></pre></div></div>
+
+<div class="language-c highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// add.c</span>
+<span class="kt">int</span> <span class="nf">add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+  <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-c highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// main.c</span>
+<span class="cp">#include "add.h"
+</span>
+<span class="kt">int</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+  <span class="k">return</span> <span class="n">add</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>We can use <code class="highlighter-rouge">gcc -E</code> to see the output of the preprocessor:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;</span> gcc <span class="nt">-E</span> main
+<span class="c"># 1 "main.c"</span>
+<span class="c"># 1 "&lt;built-in&gt;"</span>
+<span class="c"># 1 "&lt;command-line&gt;"</span>
+<span class="c"># 1 "/usr/include/stdc-predef.h" 1 3 4</span>
+<span class="c"># 1 "&lt;command-line&gt;" 2</span>
+<span class="c"># 1 "main.c"</span>
+
+<span class="c"># 1 "add.h" 1</span>
+int add<span class="o">(</span>int a, int b<span class="o">)</span><span class="p">;</span>
+<span class="c"># 3 "main.c" 2</span>
+
+int main<span class="o">()</span> <span class="o">{</span>
+  <span class="k">return </span>add<span class="o">(</span>0,1<span class="o">)</span><span class="p">;</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>I haven’t dug into what all the output is, but we can see that the preprocessor copies <code class="highlighter-rouge">add.h</code> into
+<code class="highlighter-rouge">main.c</code> as we thought.</p>
+
+<p>However, using the same compile commands fails:</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt; gcc -c main.c
+&gt; gcc main.o -o main
+main.o: In function `main':
+main.c:(.text+0xf): undefined reference to `add'
+collect2: error: ld returned 1 exit status
+</code></pre></div></div>
+
+<p>Let’s run <code class="highlighter-rouge">nm</code> on <code class="highlighter-rouge">main.o</code> to see what symbols are used.</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># nm shows symbols in a object file</span>
+<span class="c"># man nm shows all the symbol types</span>
+<span class="c"># briefly T = symbol is in the code section, U = undefined</span>
+<span class="o">&gt;</span> nm main.o
+                 U add
+0000000000000000 T main
+</code></pre></div></div>
+
+<p>Here we see <code class="highlighter-rouge">add</code> is undefined, which makes sense since we never compiled the add function to
+binary. We need to go through the same process to compile <code class="highlighter-rouge">add.c</code> into an object file and then link
+it with <code class="highlighter-rouge">main.o</code>.</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># compile object files</span>
+gcc <span class="nt">-c</span> main.c
+gcc <span class="nt">-c</span> add.c
+<span class="c"># link</span>
+gcc main.o add.o <span class="nt">-o</span> main
+</code></pre></div></div>
+
+<h3 id="building-our-own-static-library">Building our own static library</h3>
+
+<p>Now let’s add <code class="highlighter-rouge">mult.h/c</code> and build our own static library.</p>
+
+<div class="language-c highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// mult.h</span>
+<span class="kt">int</span> <span class="n">mult</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">);</span>
+</code></pre></div></div>
+
+<div class="language-c highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// mult.c</span>
+<span class="kt">int</span> <span class="nf">mult</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+  <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Before we would have to do something like:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># compile object files</span>
+gcc <span class="nt">-c</span> main.c
+gcc <span class="nt">-c</span> add.c
+gcc <span class="nt">-c</span> mult.c
+<span class="c"># link</span>
+gcc main.o add.o mult.o <span class="nt">-o</span> main
+</code></pre></div></div>
+
+<p>But now we will package <code class="highlighter-rouge">add.o</code> and <code class="highlighter-rouge">mult.o</code> into a single library:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gcc <span class="nt">-c</span> main.c
+gcc <span class="nt">-c</span> add.c
+gcc <span class="nt">-c</span> mult.c
+<span class="c"># create library</span>
+ar rcs libmath.a add.o mult.o
+<span class="c"># link</span>
+gcc main.o libmath.a <span class="nt">-o</span> main
+</code></pre></div></div>
+
+<p><a href="https://linux.die.net/man/1/ar">ar</a> creates an archive from our object files and <code class="highlighter-rouge">s</code> makes it
+include an index. Let’s run <code class="highlighter-rouge">nm</code> on it:</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&gt; nm libmath.a
+Archive index:
+add in add.o
+mult in mult.o
+
+add.o:
+0000000000000000 T add
+
+mult.o:
+0000000000000000 T mult
+</code></pre></div></div>
+
+<p>So it looks like what we expected, it includes an index from symbol to object file and then the
+contents of each object file. We end up using it exactly the same as an object file when linking.</p>
+
+<h3 id="building-our-own-dynamic-library">Building our own dynamic library</h3>
+
+<p>Dynamic libraries (aka shared libraries) do change things a little, they let us defer symbol
+resolution until runtime. This lets us do cool stuff like hot reloading code, and letting multiple
+binaries load the same shared library.</p>
+
+<p>Continuing from the same example before, our compiling now looks like:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># compile object files</span>
+<span class="c"># -fPIC makes it position independent</span>
+<span class="c"># positions are relative, so it can be relocated in memory when loaded</span>
+gcc <span class="nt">-c</span> main.c
+gcc <span class="nt">-c</span> <span class="nt">-fPIC</span> add.c
+gcc <span class="nt">-c</span> <span class="nt">-fPIC</span> mult.c
+<span class="c"># create library</span>
+gcc <span class="nt">-shared</span> <span class="nt">-o</span> libmath.so.1 add.o mult.o
+<span class="c"># link</span>
+<span class="c"># -L. adds the current dir to the library search path</span>
+<span class="c"># you can also use -lmath to link libmath.so</span>
+gcc main.o <span class="nt">-o</span> main <span class="nt">-L</span><span class="nb">.</span> <span class="nt">-l</span>:libmath.so.1
+</code></pre></div></div>
+
+<p>When running we need to also specify the library search path (where the loader looks for dynamic
+libraries):</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Run</span>
+<span class="o">&gt;</span> <span class="nv">LD_LIBRARY_PATH</span><span class="o">=</span><span class="nb">.</span> ./main
+
+<span class="c"># Show dynamic library dependency resolution</span>
+<span class="o">&gt;</span> <span class="nv">LD_LIBRARY_PATH</span><span class="o">=</span><span class="nb">.</span> ldd main
+...
+    libmath.so.1 <span class="o">=&gt;</span> ./libmath.so.1 <span class="o">(</span>0x00007fa023369000<span class="o">)</span>
+...
+</code></pre></div></div>
+
+<p>Dynamic loading is a <a href="http://amir.rachum.com/blog/2016/09/17/shared-libraries/">pretty big topic of its
+own</a>, but it still serves the same purpose
+of resolving symbols like an object file, just with some magic so we can do that after compile time.
+Unfortunately, this complicates deploying build artifacts since you need to have the library in place
+with the final binary.</p>
+
+<h3 id="printing-and-libc">Printing and libc</h3>
+
+<p>We’re going to get a little crazy here and actually output text. This time we’re just going to have
+<code class="highlighter-rouge">main.c</code> but include <code class="highlighter-rouge">stdio.h</code>.</p>
+
+<div class="language-c highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// main.c</span>
+<span class="cp">#include &lt;stdio.h&gt; // puts
+</span>
+<span class="kt">int</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+  <span class="n">puts</span><span class="p">(</span><span class="s">"Hello"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># compile main.c into an object file, main.o</span>
+gcc <span class="nt">-c</span> main.c
+<span class="c"># link main.o into an executable</span>
+gcc main.o <span class="nt">-o</span> main
+</code></pre></div></div>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./main
+<span class="c"># outputs: Hello</span>
+</code></pre></div></div>
+
+<p>We never defined <code class="highlighter-rouge">stdio.h</code> or <code class="highlighter-rouge">puts</code> but everything works fine. Running <code class="highlighter-rouge">gcc -E main.c</code> produces an
+enormous output but it looks like <code class="highlighter-rouge">stdio.h</code> is coming from somewhere. Lets run <code class="highlighter-rouge">nm</code> on the object
+file and the binary to see the symbols in each.</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;</span> nm main.o
+0000000000000000 T main
+                 U puts
+<span class="o">&gt;</span> nm main
+...
+U __libc_start_main@@GLIBC_2.2.5
+0000000000400526 T main
+                 U puts@@GLIBC_2.2.5
+                 00000000004004a0 t register_tm_clones
+...
+</code></pre></div></div>
+
+<p>Looks like <code class="highlighter-rouge">puts</code> is referenced but not defined in <code class="highlighter-rouge">main.o</code>, and <code class="highlighter-rouge">nm main</code> points us to <code class="highlighter-rouge">GLIBC</code>.
+Libc is the standard library for c, and glibc is the implementation that gcc includes. It turns out
+this gets implicitly dynamically link on every build.</p>
+
+<p>Running <code class="highlighter-rouge">ldd</code> on the gcc output shows us dynamic library dependencies (also called shared objects),
+confirming gcc is linking more than just our <code class="highlighter-rouge">main.o</code></p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># ldd prints "shared object dependencies" (dynamic libraries)</span>
+<span class="o">&gt;</span> ldd main
+    linux-vdso.so.1 <span class="o">=&gt;</span>  <span class="o">(</span>0x00007fff945b0000<span class="o">)</span>
+    libc.so.6 <span class="o">=&gt;</span> /lib/x86_64-linux-gnu/libc.so.6 <span class="o">(</span>0x00007f0c8d0f7000<span class="o">)</span>
+    /lib64/ld-linux-x86-64.so.2 <span class="o">(</span>0x0000556bcd7fb000<span class="o">)</span>
+</code></pre></div></div>
+
+<p>GCC is doing a lot more than just calling the linker ld with <code class="highlighter-rouge">ld main.o -o main</code>, we can see it all
+with <code class="highlighter-rouge">gcc -v main.o -o main</code>… it’s a lot. It seems hard to make <code class="highlighter-rouge">ld</code> work directly because of all
+the libraries we need to link against to actually make a C executable.</p>
+
+<p>So even for 4 lines of code, we’ve got a lot going on. We found out GCC is doing a lot implicitly to
+build an executable that we glossed over before. Apparently we need
+<a href="http://man7.org/linux/man-pages/man7/vdso.7.html">vdso</a> (lib to attempt to use faster hardware
+instructions for system calls?), <a href="http://man7.org/linux/man-pages/man7/libc.7.html">libc</a> (standard
+c library) and <a href="https://linux.die.net/man/8/ld-linux">ld-linux</a> (dynamic linker/loader).</p>
+
+<p>BUT, it does still fall under our mental model. We build <code class="highlighter-rouge">main.c</code> into <code class="highlighter-rouge">main.o</code>, which has some
+undefined references. In order to make an executable, we combine our intermediate object files with
+libc dynamically (and a loader) and if every symbol is resolved, it works! It’s the same as the
+dynamic library example, with just implicit stuff happening that probably makes reliable building a
+headache.</p>
+
+<h3 id="wrapping-up">Wrapping up</h3>
+
+<p>I’ve learned a lot about C builds from this, and I’m curious to see what other languages do.
+Thankfully, the mental model of source to object to binary (or library) target is pretty
+straightforward, even if we ended up doing a lot of work digging into some really simple builds.</p>
+
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

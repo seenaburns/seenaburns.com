@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Lessons on exec from 4:40pm on a friday | Seena Burns</title>
+
+
+<meta name="description" content="A few Fridays back I got a message from a friend:
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/2018/10/20/lessons-on-exec-from-440-on-a-friday/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/2018/10/20/lessons-on-exec-from-440-on-a-friday/">Oct 20</a> - Lessons on exec from 4:40pm on a friday</h1>
+<div class="post-content">
+<p>A few Fridays back I got a message from a friend:</p>
+
+<blockquote>
+  <p>also puzzler for you:</p>
+</blockquote>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ ls -la /path/to/my/executable
+-r-xr-xr-x 1 root root 6559032 Jan 1 1970 /path/to/my/executable
+
+$ /path/to/my/executable
+-bash: /path/to/my/executable: No such file or directory
+</code></pre></div></div>
+
+<p>After a few sad guesses, I asked my coworker and got:</p>
+
+<blockquote>
+  <p>Oh, it’s a dynamically linked file missing the loader</p>
+</blockquote>
+
+<blockquote>
+  <p>What</p>
+</blockquote>
+
+<blockquote>
+  <p>When you execute a (dynamically linked) executable, it’s not actually executing the file, the
+kernel runs the loader. It’s not in the right path so it errors. Here</p>
+</blockquote>
+
+<p>Okay, but first, context! <a href="/building-c-programs/">Before, when we talked about building C programs</a>, we saw when compiling a binary, you can package all object code together
+in one file (static linked) or distribute libraries/modules independently in shared object archives
+that are installed separately and loaded at runtime (dynamic linking). When a dynamically executed
+file is started, it relies on a linker/loaded to load all the shared object files into memory before
+executing.</p>
+
+<p>Now you’re on the same page as I was: something’s going wrong with loading, but why file not found?
+It’s the kernel doing all this? How does this all happen?</p>
+
+<p>The demo went something like:</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ docker run -it --rm ubuntu
+
+$ ldd /bin/mv
+  ...
+	/lib64/ld-linux-x86-64.so.2
+  ...
+
+$ apt-get update
+$ apt-get install file
+$ file /bin/mv
+/bin/mv: ELF 64-bit LSB shared object
+  x86-64, version 1 (SYSV)
+  dynamically linked
+  interpreter /lib64/ld-linux-x86-64.so.2
+  for GNU/Linux 3.2.0
+  ...
+
+# Or with readelf
+$ apt-get install binutils
+$ readelf /bin/mv -l
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  ...
+  INTERP         0x0000000000000238 0x0000000000000238 0x0000000000000238
+                 0x000000000000001c 0x000000000000001c  R      0x1
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+  ...
+</code></pre></div></div>
+
+<p><code class="highlighter-rouge">/bin/mv</code> is dynamically linked with <code class="highlighter-rouge">/lib64/ld-linux-x86-64.so.2</code> as the program interpreter. You
+can run programs with it directly too!</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ /lib64/ld-linux-x86-64.so.2 /bin/ls -al /bin/ls
+-rwxr-xr-x 1 root root 133792 Jan 18  2018 /bin/ls
+</code></pre></div></div>
+
+<p>But when it’s not located on the right path, the kernel errors trying to load it.</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ mv /lib64/ld-linux-x86-64.so.2 /tmp/
+
+$ ls
+bash: /bin/ls: No such file or directory
+
+$ mv /tmp/ld-linux-x86-64.so.2 /lib64/
+bash: /bin/mv: No such file or directory
+
+# uh oh
+
+$ /tmp/ld-linux-x86-64.so.2 /bin/mv /tmp/ld-linux-x86-64.so.2 /lib64/
+# Things are okay now
+</code></pre></div></div>
+
+<p>We’ve reproduced our problem! And so ended the workweek.</p>
+
+<h2 id="ld-linux">ld-linux</h2>
+
+<p>And thus began weekend reading! To start with, <a href="https://linux.die.net/man/8/ld-linux">ld-linux(8)</a>
+points out:</p>
+
+<ul>
+  <li>
+    <p>dynamic linker can be run either indirectly by running some dynamically linked program or library
+(e.g. ELF binaries in the <code class="highlighter-rouge">PT_INTERP</code> program header) or directly by running: <code class="highlighter-rouge">/lib/ld-linux.so.*
+[OPTIONS] [PROGRAM [ARGUMENTS]]</code></p>
+
+    <p>I think being able to run directly is for convenience, but hey we saw that.</p>
+  </li>
+  <li>
+    <p>Also</p>
+
+    <blockquote>
+      <p>ld.so and ld-linux.so* find and load the shared libraries needed by a program, prepare the
+program to run, and then run it.</p>
+    </blockquote>
+
+    <p>This hints at how this is happening, namely that <code class="highlighter-rouge">ld-linux</code> is actually running the program in
+addition to loading shared libraries</p>
+  </li>
+</ul>
+
+<h2 id="how-programs-get-run">How programs get run</h2>
+
+<p>lwn.net has some pretty good articles on what happens when a program is exec’d:</p>
+
+<ul>
+  <li><a href="https://lwn.net/Articles/630727/">How programs get run</a></li>
+  <li><a href="https://lwn.net/Articles/631631/">How programs get run: ELF binaries</a></li>
+</ul>
+
+<p>Namely, a number of executable formats are defined as instances of <code class="highlighter-rouge">struct linux_binfmt</code>, the most
+interesting to me being:</p>
+
+<ul>
+  <li><a href="https://elixir.bootlin.com/linux/v4.18.16/source/fs/binfmt_script.c">binfmt_script</a>: files that start with <code class="highlighter-rouge">#!</code></li>
+  <li><a href="https://elixir.bootlin.com/linux/v4.18.16/source/fs/binfmt_misc.c">binfmt_misc</a>: dynamically defined formats in
+<code class="highlighter-rouge">/proc/sys/fs/binfmt_misc</code>, which <a href="https://blog.jessfraz.com/post/nerd-sniped-by-binfmt_misc/">Jessie Frazelle dove into to script go</a>, and Java uses to exec <code class="highlighter-rouge">.jar</code> files</li>
+  <li><a href="https://elixir.bootlin.com/linux/v4.18.16/source/fs/binfmt_elf.c">binfmt_elf</a>: ELF binaries, standard Linux binary format</li>
+</ul>
+
+<p>After some initialization, the kernel iterates over each format, having each attempt to load the
+binary file, and returning the first that successfully recognizes it without returning <code class="highlighter-rouge">ENOEXEC</code>.</p>
+
+<p>For example, <code class="highlighter-rouge">binfmt_script</code> matches on the <code class="highlighter-rouge">#!</code> at the start, parses the interpreter in the first
+line, and recursively execs on it (which then matches to another binfmt). The original file is
+passed in as argv[0] like:</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ cat args.sh
+#! /bin/bash
+echo "args: $*"
+
+$ cat test
+#! args.sh
+
+$ ./test
+args: ./test
+</code></pre></div></div>
+
+<p>You could write a much more interesting interpreter like say, python, that actually uses the given
+file.</p>
+
+<p>Additionally, fun facts:</p>
+
+<ul>
+  <li>Because <code class="highlighter-rouge">BINPRM_BUF_SIZE</code> is set to 128, the <code class="highlighter-rouge">#! interpreter</code> will fail to match an interpreter
+path longer than 128 bytes (minus like 3 or 4 bytes)</li>
+  <li>We just recursed into another <code class="highlighter-rouge">binfmt_script</code> executable. You can’t do this forever, <code class="highlighter-rouge">exec</code>
+returns <code class="highlighter-rouge">ELOOP</code> after 4 levels: <code class="highlighter-rouge">-bash: ./5: 4: bad interpreter: Too many levels of symbolic
+links</code></li>
+</ul>
+
+<p>But from our demo, we were dealing with <code class="highlighter-rouge">binfmt_elf</code> which does a lot more than <code class="highlighter-rouge">binfmt_script</code>.</p>
+
+<p>The lwn article covers all the heavy lifting to load and initialize the program and kernel state,
+but here I’ll focus on the dynamic loading.</p>
+
+<p>If the <code class="highlighter-rouge">PT_INTERP</code> program header is present, the interpreter is itself loaded into memory as well.
+The entry point is replaced with the interpreter’s, and execution begins with the interpreter (the
+linker here) loading shared libraries and resolving symbols in userspace. After which, the
+interpreter jumps to the original entry point, and actual execution begins.</p>
+
+<h2 id="why-did-this-all-happen">Why did this all happen</h2>
+
+<p>My friend, being the Nix enthusiast that he is, has all sorts of interesting puzzlers. Nix wants to
+load it’s own Glibc, and programs must be either compiled with a correct ELF interpreter or patched
+afterwards with <a href="https://nixos.org/patchelf.html">patchelf</a>, which rewrites the interpreter header.</p>
+
+<p>I believe this was a program compiled with Nix, installed into a regular, Docker-built container (so
+only the regular <code class="highlighter-rouge">/lib/ld-linux</code> is present) and boom, thus arises a fun problem most developers
+won’t ever have to deal with.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

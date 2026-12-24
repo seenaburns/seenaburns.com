@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Migrating Isolate to ReasonML + React | Seena Burns</title>
+
+
+<meta name="description" content="I’ve just finished moving Isolate to
+ReasonML and React. Today’s post is about that.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/2018/07/02/migrating-isolate-to-reason-react/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/2018/07/02/migrating-isolate-to-reason-react/">Jul 02</a> - Migrating Isolate to ReasonML + React</h1>
+<div class="post-content">
+<p>I’ve just finished moving <a href="https://github.com/seenaburns/isolate">Isolate</a> to
+<a href="https://reasonml.github.io/">ReasonML</a> and <a href="https://reactjs.org/">React</a>. Today’s post is about that.</p>
+
+<p>Now, I’m no frontend dev. I spend my time at work thinking about systems and infrastructure,
+migrating things, building incremental value while working towards some far off vision.</p>
+
+<p>Then I come home and work on Isolate, an app I’ve made for myself, to managing art reference and
+inspiration. Honestly, I just want to have it, not to build it. None of this thinking hard,
+following best practices, whatever. I’ve been playing it fast and loose with global variables,
+redundant code, unclear interfaces. And what do you know I’ve found myself in the odd position of
+having incurred technical debt in a side project.</p>
+
+<p>One day, when all the problems are solved and there’s nothing left to do, I’ll move this to QT. But
+for now, I just wanted to clean things up a bit and move back to adding some features.</p>
+
+<p>TL;DR</p>
+
+<p>React: Great!</p>
+
+<p>Reason: Great!</p>
+
+<h2 id="react">React</h2>
+<h3 id="imposes-code-structure">Imposes code structure</h3>
+
+<p>As I worked, I broke up code into logically grouped modules. This is nice for library-esque modules
+like <code class="highlighter-rouge">path</code>, but did little to organize the application as a whole. Largely it ended up with code
+reaching across interfaces and no real abstraction.</p>
+
+<p>React imposed some much needed code structure. In React, you define components, essentially
+functions that define how to construct some HTML. An application is built by composing these
+components in a hierarchy: a component can render html, or nest calls to other components.</p>
+
+<p>React automagically handles re-drawing components when the arguments (“props”) of the components
+change, offloading the significant headache of managing how to subscribe to changes, or updating
+dependents.</p>
+
+<p>This is also really nice because it’s a lot easier to reason about components in isolation. All the
+dependencies are described as props (and typed with Reason!).</p>
+
+<p><a href="https://github.com/seenaburns/isolate/blob/master/src/Modal.re">Modal.re</a> is a good example, here
+it only depends on <code class="highlighter-rouge">State.Modal.state</code> and an action to update the modal state <code class="highlighter-rouge">State.Modal.action =&gt;
+unit</code> and then defines how to render the HTML given the current state. This is compared to
+<a href="https://github.com/seenaburns/isolate/blob/47db329009c33d568ee195aa42a2fc85334285cc/src/modal.js">before</a>
+where the modal module described how to mutate the modal DOM object. You can probably have written a
+lot better javascript than that without React, but it really pushes down a good structure.</p>
+
+<h3 id="state">State</h3>
+
+<p>I haven’t found a good way to have sibling components affect each other (probably good I haven’t),
+and so React forced me to accept what is shared state. E.g. if the header contents depends on if there is
+an active search, that’s not search-local state, it’s either header-local or global. Because Isolate
+has relatively little state, I’ve just been pushing it up to a global state if it’s shared.</p>
+
+<p>ReasonReact includes a mini Redux model, where a stateful component includes a function <code class="highlighter-rouge">(action,
+state) =&gt; state</code> that pattern matches on the possible actions and defines how to update the state.</p>
+
+<p>Unfortunately I’m still struggling to find a good way of composing the reducer function. ReasonReact
+encourages putting a lot into it, but <a href="https://github.com/seenaburns/isolate/blob/master/src/Main.re#L80">my main
+reducer</a> is getting a bit
+excessive.</p>
+
+<h3 id="declarative">Declarative</h3>
+
+<p>Previously, the UI would be imperatively toggled, which scaled abysmally. Clicking on an image would
+trigger adding <code class="highlighter-rouge">display: block</code> on the modal container, updating a bunch of fields in the process.
+New UI elements would each mutate each other’s DOM element, and the DOM became this tangled
+implicit, global state.</p>
+
+<p>In React, you describe what should be rendered given a component’s props, not how to get there. With
+JSX (inlining HTML in Javascript), this is incredibly convenient.</p>
+
+<p>All together, previously searching would hide/show elements in the header like:</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">search</span><span class="p">(</span><span class="nx">term</span><span class="p">)</span> <span class="p">{</span>
+  <span class="p">...</span>
+  <span class="nx">hide</span><span class="p">(</span><span class="nx">ui</span><span class="p">.</span><span class="nx">pwd</span><span class="p">)</span>
+  <span class="nx">hide</span><span class="p">(</span><span class="nx">ui</span><span class="p">.</span><span class="nx">dirs</span><span class="p">)</span>
+  <span class="nx">show</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#search-controls'</span><span class="p">))</span>
+<span class="p">}</span>
+
+<span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#search-controls a'</span><span class="p">).</span><span class="nx">onclick</span> <span class="o">=</span>
+  <span class="nx">e</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="nx">hide</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#search-controls'</span><span class="p">))</span>
+    <span class="nx">show</span><span class="p">(</span><span class="nx">ui</span><span class="p">.</span><span class="nx">pwd</span><span class="p">)</span>
+    <span class="nx">show</span><span class="p">(</span><span class="nx">ui</span><span class="p">.</span><span class="nx">dirs</span><span class="p">)</span>
+    <span class="p">...</span>
+  <span class="p">}</span>
+</code></pre></div></div>
+
+<p>Notably, every possible path to updating state would have to update the DOM. Now, instead, the
+header describes how to be rendered:</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>render: self =&gt; {
+  ...
+  &lt;header&gt;
+    &lt;Search ... /&gt;
+    (if (!self.state.search)) {
+      &lt;div&gt;
+        &lt;h3&gt; (ReasonReact.string(pwd)) &lt;/h3&gt;
+        &lt;Directories ... /&gt;
+      &lt;/div&gt;;
+    } else {
+      ReasonReact.null;
+    })
+  &lt;/header&gt;;
+  ...
+}
+</code></pre></div></div>
+
+<h2 id="reasonml">ReasonML</h2>
+
+<p>Reason (OCaml) feels like a really tight, consistent language. The docs are great, and focus on
+motivating the switching from Javascript.</p>
+
+<p>Having types is wonderful; adding types for relative and absolute filepaths saved me so many bugs.
+Refactoring is much saner when you repeatedly compile and fix errors until the build succeeds.</p>
+
+<p>Reason does a really good job with Javascript interop. It’s easy to inject raw Javascript, and wrap
+it in types. The output of Bucklescript (Reason compiler) is just a (surprisingly readable)
+transpiled javascript file, so it’s easy to include in a Javascript file for the other way around.</p>
+
+<p>Most of Isolate is the UI, so I haven’t gone too deep into Reason. To keep it pragmatic, it says a
+lot that it added value without getting in my way. If that’s not convincing, I will say I look
+forward to using it again.</p>
+
+<h3 id="troubles">Troubles</h3>
+
+<p>Briefly, the pains I faced were:</p>
+
+<ul>
+  <li>ReasonML’s compiler errors are very vague. These two errors comprise almost all the errors I ever
+saw:</li>
+</ul>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>File "/Users/seena/Developer/isolate/src/Main.re", line 14, characters 0-1:
+Error: 3724: &lt;UNKNOWN SYNTAX ERROR&gt;
+</code></pre></div></div>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>This has type:
+  string
+But somewhere wanted:
+  Isolate.Path.base (defined as Isolate.Path.base)
+</code></pre></div></div>
+
+<ul>
+  <li>Mutating Javascript value from Reason.</li>
+</ul>
+
+<p>I couldn’t for the life of me find a way to set <code class="highlighter-rouge">document.onclick</code> to a function defined in Reason
+from Reason.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>

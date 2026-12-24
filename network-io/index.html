@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+  <head>
+<meta charset="utf-8">
+<title>Networking and IO Models | Seena Burns</title>
+
+
+<meta name="description" content="I’ve been wondering about what performant server applications and frameworks (Nginx, Apache HTTP Server, Netty, Nodejs, etc.) are doing to make them orders of magnitude better than whatever naive implementation I would have cobbled together.
+
+">
+
+
+<link rel="canonical" href="http://seenaburns.com/network-io/">
+
+<link href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="shortcut icon" href="/favicon.ico" />
+<link type="application/atom+xml" rel="alternate" title=Seena Burns href="/feed.xml"/>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-56212244-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+
+  <body>
+    <header>
+  <div class="site-title">
+    <h3><a href="/">Seena Burns</a></h3>
+    <h2 class="devlog-title"><a href="/">DEVLOG</a></h2>
+  </div>
+
+  <nav>
+    <a href="/archive">Archive</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="https://twitter.com/seenaburns/" class="svglink">
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<path d="M23.954 4.569c-.885.389-1.83.654-2.825.775 1.014-.611 1.794-1.574 2.163-2.723-.951.555-2.005.959-3.127 1.184-.896-.959-2.173-1.559-3.591-1.559-2.717 0-4.92 2.203-4.92 4.917 0 .39.045.765.127 1.124C7.691 8.094 4.066 6.13 1.64 3.161c-.427.722-.666 1.561-.666 2.475 0 1.71.87 3.213 2.188 4.096-.807-.026-1.566-.248-2.228-.616v.061c0 2.385 1.693 4.374 3.946 4.827-.413.111-.849.171-1.296.171-.314 0-.615-.03-.916-.086.631 1.953 2.445 3.377 4.604 3.417-1.68 1.319-3.809 2.105-6.102 2.105-.39 0-.779-.023-1.17-.067 2.189 1.394 4.768 2.209 7.557 2.209 9.054 0 13.999-7.496 13.999-13.986 0-.209 0-.42-.015-.63.961-.689 1.8-1.56 2.46-2.548l-.047-.02z"/>
+    </svg>
+		</a>
+    <a href="https://github.com/seenaburns/" class="svglink">
+			<svg arole="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+				<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+			</svg>
+		</a>
+  </nav>
+</header>
+
+    
+
+<h1><a href="/network-io/">Apr 24</a> - Networking and IO Models</h1>
+<div class="post-content">
+<p>I’ve been wondering about what performant server applications and frameworks (Nginx, Apache HTTP Server, Netty, Nodejs, etc.) are doing to make them orders of magnitude better than whatever naive implementation I would have cobbled together.</p>
+
+<p>Turns out they do a lot (nobody is surprised) and learning about it is like going through a history book of scalability and the Linux kernel. But let’s just start with one thing I’ve found pretty important: IO.</p>
+
+<h2 id="what-does-a-high-performance-server-care-about">What does a high performance server care about</h2>
+
+<p>High performance servers deal with serving and multiplexing connections with as little overhead as possible. This usually ends up being the problem of scaling to lots of concurrent connections, without negatively affecting the performance of serving any single request (e.g. latency) and/or the server choking. Of course there will always be plenty of application work, but the server performance is about serving the connections.</p>
+
+<p>Why concurrent connections? In the case of short lived requests it’s not as big of an issue. But as requests get longer, in-flight requests stack up. For example, if a server is handling 1000 requests per second, and each takes 10 seconds, at steady state the server is dealing with 10,000 concurrent requests. The <a href="http://www.kegel.com/c10k.html">C10K problem</a> is worth a read.</p>
+
+<p>There’s also just general performance stuff, like it’d be nice if the server spent it’s time doing meaningful work, taking advantage of available cores. <a href="http://pl.atyp.us/content/tech/servers.html">High-Performance Server Architecture</a> also goes over the Four Horsemen of Poor Performance: Data copies, Context switches, Memory allocation, and Lock contention.</p>
+
+<h2 id="io">IO</h2>
+
+<p>IO turns out to be a pretty fundamental part of serving requests. There’s reading request data, writing response data and maybe also some disk IO (maybe for serving static files?) and network calls to application servers.</p>
+
+<p>Most example networking code looks like this:</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>for conn in open_connections:
+  read(conn)
+</code></pre></div></div>
+
+<p>Notably, the system call <code class="highlighter-rouge">read</code> blocks by default, so if a connection hasn’t written any data, our program is stuck waiting, unable to serve other connections. Same issue if we’re waiting on disk IO, writing responses, etc. We need a way of serving requests despite long IO calls.</p>
+
+<p>Lucky for us, there are five models of handling IO.</p>
+
+<p>But before looking at them, it’s useful to think of IO as two stages:</p>
+<ol>
+  <li>no data / data in controller -&gt; data becomes available to the kernel</li>
+  <li>data in kernel -&gt; data in our application’s memory</li>
+</ol>
+
+<p>Ok, the five models:</p>
+
+<h3 id="1-blocking">1. Blocking</h3>
+<p>The system call does not return until data has arrived and been copied into our application. Sort of made feasible in a multithreaded environment, where meaningful work can occur even if some threads are blocked.</p>
+
+<h3 id="2-nonblocking">2. Nonblocking</h3>
+<p>Instead of blocking, the system calls can immediately return <code class="highlighter-rouge">EWOULDBLOCK</code> if data is not available. This means we can now loop through all connections and serve them as needed, but if nothing is available we end up polling (busy waiting) and burning through CPU.</p>
+
+<h3 id="3-io-multiplexing-selectpollepollkqueue">3. I/O Multiplexing: Select/poll/epoll/kqueue</h3>
+
+<p>Rather than work on just one file descriptor at a time, we might want a method to monitor changes on lots of file descriptors. These are all just different polling methods/iterations for doing that.</p>
+
+<p><code class="highlighter-rouge">select</code> lets you pass in a list of file descriptors and it returns the status on each FD. It has some pretty big performance limitations (e.g. returns status of all FDs and you have to loop through to find what you’re interested in. Limited by <code class="highlighter-rouge">FD_SETSIZE</code> which is 1024 in Linux).</p>
+
+<p><code class="highlighter-rouge">poll</code> select minus the big problems, works well up to a few thousand connections and might be good enough for small use cases.</p>
+
+<p><code class="highlighter-rouge">epoll (linux), kqueue (bsd)</code> the recommended polling option. A bit of extra implementation complexity but scales much better.</p>
+
+<p>Interestingly these offer a level-triggered” where they return all file descriptor events as long as they are true (e.g. available to read) and an “edge-triggered” mode where they only return when a change happens (something became available to read).</p>
+
+<p><code class="highlighter-rouge">libevent</code> wraps these in a uniform API so you can just use the best that’s available</p>
+
+<p><code class="highlighter-rouge">IO Completion Ports</code> I believe is the polling method on Windows</p>
+
+<p>Also useful to know: these statuses are only hints. You should still mark the sockets as nonblocking so you don’t end up blocking if the socket is no longer ready.</p>
+
+<p>Here’s <a href="https://www.ulduzsoft.com/2014/01/select-poll-epoll-practical-difference-for-system-architects/">a more in depth comparison of select/poll/epoll</a> I liked.</p>
+
+<p><img src="/assets/posts/network-io/libevent-benchmark.jpg" alt="libevent benchmark of select poll epoll kqueues" /></p>
+
+<p class="caption">Comparison of how the polling methods scale (from libevent)</p>
+
+<h3 id="4-signals-sigio">4. Signals (SIGIO)</h3>
+<p>Instead of checking on the status of the file, we can ask the kernel to send a signal when data is available.</p>
+
+<p>I haven’t found any servers using signals heavily. Some complain about managing signals across threads, and it seems to me like a difficult model to control your application through interrupts but maybe I’m not familiar enough with signals.</p>
+
+<h3 id="5-45-posix-aio">5. (4.5) POSIX AIO</h3>
+<p>Applications initiate I/O operations, and get notified when they are complete (through signals). Like SIGIO but it’s once the data has been moved to the application buffer.</p>
+
+<p>AIO seems like a nuanced subject, but from what I’ve found it seems unnecessary and unsupported for sockets and matters more for disk IO (which still comes up in servers, but not for handling connections).</p>
+
+<p><img src="/assets/posts/network-io/io-models.png" alt="IO Models Comparison" /></p>
+
+<p class="caption">Comparison of IO models from Unix Network Programming</p>
+
+<h2 id="io--server-architecture">IO &amp; Server Architecture</h2>
+
+<p>IO strategy (and parallelization strategy) drive server architecture. The most common choices are:</p>
+
+<h3 id="a-thread-per-connection">A Thread per connection</h3>
+
+<p>One way of scaling up blocking IO is to spawn a thread per connection, and just let the threads block on reads and writes. While they wait, other threads can work.</p>
+
+<p>This model is conceptually simple, particularly because each connection is isolated (other than the whole thread shared memory thing). But the number of threads becomes a bottleneck as concurrent connections increases. Context switches add up and even the stack size of threads can become a memory limitation.</p>
+
+<p>You could try to get around this with a finite thread pool, but then if you’re running at capacity, there will be connections queued while threads are waiting on IO.</p>
+
+<p>Apache uses this method. It has a process per connection and a thread per connection mode. Both modes keep a pool around (preforking) and grow it if there are too many connections.</p>
+
+<h3 id="event-loops-and-polling">Event loops and polling</h3>
+
+<p>Here we multiplex connections by having a single thread that waits on a polling method (poll, epoll) for events from many connections. As events come through (e.g a new connection, data available, response from downstream), the server calls the appropriate event handler. One method of scaling this up to multiple cores is by just creating an entire event loop process per core and divide incoming load (Nginx does this).</p>
+
+<p>This has been the architecture of choice for scaling up to high concurrent connections. There is a much lighter overhead per connection, which becomes critical past a few thousand threads. This comes at the cost of impelementation complexity (for example, tracking the state of a connections is harder, event handlers have to be nonblocking).</p>
+
+<p>Nginx, NodeJS, Netty all use an event loop internally.</p>
+
+</div>
+
+<script>
+selectors = [1,2,3,4,5,6].map(x => '.post-content h' + x).join(', ')
+Array.from(document.querySelectorAll(selectors)).map(x => {
+  anchor = x.id
+  title = x.innerHTML
+  html = '<a href="#' + anchor + '">'
+  html += '<span class="anchor-icon">'
+  html += '#'
+  html += '</span>'
+  html += title
+  html += '</a>'
+  x.innerHTML = html
+})
+</script>
+
+
+  </body>
+</html>
